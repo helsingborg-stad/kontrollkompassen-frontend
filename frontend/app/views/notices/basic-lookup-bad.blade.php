@@ -1,13 +1,10 @@
 @notice([
     'type' => 'warning',
     'message' => [
-        'title' => 'Uh oh',
+        'title' => '"' . $orgName . '" - Org.nr: ' . $orgNo,
         'text' =>
-            'Organisationen med org. nr. ' .
-            $orgNo .
-            ' (' .
-            $orgName .
-            ') har anmärkningar eller övriga poster som behöver kontrolleras.',
+            '<p>Leverantörskontrollen har identifierat parametrar som behöver granskas närmare.</p>' .
+            '<p>Inköpsenheten på SLF kommer göra en fördjupad kontroll och återkoppla resultatet av granskningen till dig inom 3 arbetsdagar.</p>',
         'size' => 'sm'
     ],
     'icon' => [
