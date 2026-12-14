@@ -8,17 +8,17 @@ use Exception;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-use \KoKoP\Renderer\BladeTemplateRenderer;
-use \KoKoP\Interfaces\AbstractServices;
-use \KoKoP\Helper\Organization\OrganizationException;
-use \KoKoP\Enums\OrganizationErrorReason;
+use KoKoP\Renderer\BladeTemplateRenderer;
+use KoKoP\Interfaces\AbstractServices;
+use KoKoP\Helper\Organization\OrganizationException;
+use KoKoP\Enums\OrganizationErrorReason;
 use KoKoP\Helper\Request as HelperRequest;
 
-final class UppslagBasicAction
+readonly final class UppslagBasicAction
 {
     public function __construct(
-        private AbstractServices $services,
-        private BladeTemplateRenderer $renderer
+		private AbstractServices $services,
+	    private BladeTemplateRenderer $renderer
     ) {}
 
     public function index(Response $response): Response
@@ -34,7 +34,6 @@ final class UppslagBasicAction
         return $this->renderer->template(
             $response,
             self::class,
-            []
         );
     }
 
@@ -53,6 +52,7 @@ final class UppslagBasicAction
 
             $config = $this->services->getConfigService();
             $apiUrl = $config->getValue('API_URL', '') . '/export/json';
+			$apiNotificationUrl = $config->getValue('API_URL', '') . '/notification';
             $apiKey = $config->getValue('API_KEY', '');
             $user = $this->services->getSessionService()->getUser();
 
@@ -88,7 +88,7 @@ final class UppslagBasicAction
 
             $responseData = $postResponse->getContent();
 
-            if ($postResponse->getStatusCode() !== 200 || !$responseData->data) {
+            if ($postResponse->getStatusCode() !== 200 || !$responseData?->data) {
                 throw new OrganizationException(OrganizationErrorReason::ServiceError);
             }
 
@@ -112,6 +112,23 @@ final class UppslagBasicAction
                 $checksAllZero = $hasAny && $allZero;
             }
 
+			if (!$checksAllZero) {
+				// Send notification
+				$postNotificationRequest = new HelperRequest();
+				$postNotificationResponse = $postNotificationRequest->post($apiNotificationUrl, [
+					'toEmail' => $user->getMailAddress(),
+					'orgName' => $orgName,
+					'orgNo' => (string) $orgNo,
+				], [
+					'x-api-key' => $apiKey,
+					'content-type' => 'application/json',
+				]);
+
+				if ($postNotificationResponse->getStatusCode() !== 200) {
+					throw new OrganizationException(OrganizationErrorReason::ServiceError);
+				}
+			}
+
             return $this->renderer->template(
                 $response,
                 self::class,
@@ -130,7 +147,7 @@ final class UppslagBasicAction
                     'action' => 'orgno-malformed',
                     'orgNo' => $orgNo ?? null,
                     'errorMessage' => $e->getMessage(),
-                    'previousException' => $e->getPrevious() ? $e->getPrevious()->getMessage() : null,
+                    'previousException' => $e->getPrevious()?->getMessage(),
                 ]
             );
         }
