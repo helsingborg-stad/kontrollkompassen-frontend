@@ -112,7 +112,6 @@
             'variant' => 'meta',
             'classList' => ['u-align-self--center', 'u-padding--0', 'u-color__text--light', 'u-text-align--center']
         ])
-            ({{ $appVersion ?? 'app version unknown' }})
         @endtypography
     </footer>
     </body>
