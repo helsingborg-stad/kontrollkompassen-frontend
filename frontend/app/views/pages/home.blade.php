@@ -6,8 +6,12 @@
     ])
         Välkommen!
     @endtypography
+    @typography(['element' => 'p'])
+        Kontrollkompassen håller julledigt. Åter i tjänst den 4 januari 2027.
+    @endtypography
 
-    @link(['href' => '/login'])
-        Till inloggningssidan
-    @endbutton
+    @typography(['element' => 'p'])
+        God Jul & Gott Nytt År<br>
+        /Kontrollkompassen
+    @endtypography
 @stop

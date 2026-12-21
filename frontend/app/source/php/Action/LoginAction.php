@@ -23,17 +23,22 @@ final class LoginAction
 
     public function index(Response $response): Response
     {
-        if ($this->services->getSessionService()->isValidSession()) {
-            return $response
-                ->withHeader('Location', '/uppslag')
-                ->withStatus(302);
-        }
+		// TODO: revert after 4/1-27
+	    return $response
+		    ->withHeader('Location', '/')
+		    ->withStatus(302);
 
-        return $this->renderer->template(
-            $response,
-            self::class,
-            ['action' => null]
-        );
+//        if ($this->services->getSessionService()->isValidSession()) {
+//            return $response
+//                ->withHeader('Location', '/uppslag')
+//                ->withStatus(302);
+//        }
+//
+//        return $this->renderer->template(
+//            $response,
+//            self::class,
+//            ['action' => null]
+//        );
     }
 
     public function login(Request $request, Response $response): Response
