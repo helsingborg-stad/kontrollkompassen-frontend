@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace KoKoP\Helper;
 
-use \KoKoP\Interfaces\AbstractRequest;
-use \KoKoP\Interfaces\AbstractResponse;
+use KoKoP\Interfaces\AbstractRequest;
+use KoKoP\Interfaces\AbstractResponse;
 
 class Request implements AbstractRequest
 {
