@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace KoKoP\Renderer;
 
-use \ComponentLibrary\Init as ComponentLibraryInit;
+use ComponentLibrary\Init as ComponentLibraryInit;
+use Exception;
 use Psr\Http\Message\ResponseInterface as Response;
 use Slim\Flash\Messages;
 
-use \KoKoP\Interfaces\AbstractServices;
+use KoKoP\Interfaces\AbstractServices;
 
-final class BladeTemplateRenderer
+final readonly class BladeTemplateRenderer
 {
     public function __construct(private AbstractServices $services, private Messages $flash) {}
 
+    /**
+     * @throws Exception
+     */
     public function template(Response $response, string $template, array $data = []): Response
     {
         $session = $this->services->getSessionService();

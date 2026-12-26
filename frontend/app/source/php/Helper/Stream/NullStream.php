@@ -88,7 +88,7 @@ class NullStream implements StreamInterface
 
     public function write($string): int
     {
-        throw new \RuntimeException('Stream is not writable');
+        return 0;
     }
 
     public function isReadable(): bool

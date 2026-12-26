@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace KoKoP\Models;
 
 use JsonSerializable;
-use \KoKoP\Interfaces\AbstractConfig;
-use \KoKoP\Interfaces\AbstractUser;
+use KoKoP\Interfaces\AbstractConfig;
+use KoKoP\Interfaces\AbstractUser;
 use stdClass;
 
 class User implements AbstractUser, JsonSerializable

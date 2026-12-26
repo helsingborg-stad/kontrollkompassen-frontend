@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace KoKoP\Helper;
 
-use \KoKoP\Helper\MissingEnvKeysException;
 use \KoKoP\Interfaces\AbstractRequiredEnvs;
 
 const REQUIRED_ENVS = [
