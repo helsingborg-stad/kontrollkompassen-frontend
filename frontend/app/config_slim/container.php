@@ -2,18 +2,13 @@
 
 declare(strict_types=1);
 
+use function DI\{factory, autowire, get};
+
 use KoKoP\Helper\Auth\AuthFactory;
 use KoKoP\Helper\CachableRequest;
 use KoKoP\Helper\MemoryCache;
 use KoKoP\Helper\RedisCache;
 use KoKoP\Helper\Request;
-use KoKoP\Interfaces\AbstractAuth;
-use KoKoP\Interfaces\AbstractCache;
-use KoKoP\Interfaces\AbstractRequest;
-use KoKoP\Interfaces\AbstractServices;
-use KoKoP\Services\RuntimeServices;
-use function DI\{factory, autowire, get};
-
 use KoKoP\Helper\MissingEnvKeysException;
 use KoKoP\Helper\DotEnvLoader;
 use KoKoP\Helper\ConfigFactory;
@@ -22,6 +17,9 @@ use KoKoP\Helper\Secure;
 use KoKoP\Helper\Cookie;
 use KoKoP\Helper\Session;
 use KoKoP\Helper\Organization\Organization;
+use KoKoP\Interfaces\AbstractAuth;
+use KoKoP\Interfaces\AbstractCache;
+use KoKoP\Interfaces\AbstractRequest;
 use KoKoP\Interfaces\AbstractConfig;
 use KoKoP\Interfaces\AbstractSecure;
 use KoKoP\Interfaces\AbstractCookie;
@@ -50,6 +48,4 @@ return [
     AbstractRequest::class => autowire(CachableRequest::class)
         ->constructorParameter('request', get(Request::class)),
     AbstractAuth::class => factory([AuthFactory::class, 'create']),
-
-    AbstractServices::class => autowire(RuntimeServices::class),
 ];
