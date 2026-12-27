@@ -10,7 +10,7 @@ the class is doing: */
 
 class Enviroment
 {
-    private static $loader = BASEPATH . "vendor/helsingborg-stad/component-library/load.php";
+    private static string $loader = BASEPATH . "vendor/helsingborg-stad/component-library/load.php";
 
     /**
      * The function checks if a component library is installed by verifying the existence of a specific
