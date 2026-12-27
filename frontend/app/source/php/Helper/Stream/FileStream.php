@@ -13,8 +13,8 @@ class FileStream implements AbstractStream
     private StreamInterface $stream;
 
     public function __construct(
-        private string $apiKey,
-        private mixed $apiUrl,
+        private readonly string $apiKey,
+        private readonly mixed  $apiUrl,
     ) {}
 
     public function fetch(array $content): StreamInterface
@@ -50,9 +50,7 @@ class FileStream implements AbstractStream
             : '/filename="([^"]+)"/i';
         preg_match($pattern, $contentDisposition, $matches);
 
-        return isset($matches[1])
-            ? $matches[1]
-            : '';
+        return $matches[1] ?? '';
     }
 
     private function _getHeaderData($key): string
