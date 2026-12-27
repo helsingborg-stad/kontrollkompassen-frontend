@@ -5,19 +5,21 @@ declare(strict_types=1);
 namespace KoKoP\Action;
 
 
+use KoKoP\Interfaces\AbstractAuth;
+use KoKoP\Interfaces\AbstractSession;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-use \KoKoP\Helper\Auth\AuthException;
-use \KoKoP\Helper\Validate as Validate;
-use \KoKoP\Renderer\BladeTemplateRenderer;
-use \KoKoP\Interfaces\AbstractServices;
-use \KoKoP\Enums\AuthErrorReason;
+use KoKoP\Helper\Auth\AuthException;
+use KoKoP\Helper\Validate as Validate;
+use KoKoP\Renderer\BladeTemplateRenderer;
+use KoKoP\Enums\AuthErrorReason;
 
-final class LoginAction
+final readonly class LoginAction
 {
     public function __construct(
-        private AbstractServices $services,
+        private AbstractSession $session,
+        private AbstractAuth $auth,
         private BladeTemplateRenderer $renderer
     ) {}
 
@@ -28,7 +30,7 @@ final class LoginAction
 		    ->withHeader('Location', '/')
 		    ->withStatus(302);
 
-//        if ($this->services->getSessionService()->isValidSession()) {
+//        if ($this->session->isValidSession()) {
 //            return $response
 //                ->withHeader('Location', '/uppslag')
 //                ->withStatus(302);
@@ -63,8 +65,8 @@ final class LoginAction
                     ->withStatus(400);
             }
 
-            $this->services->getSessionService()->setSession(
-                $this->services->getAuthService()->authenticate($username, $password)
+            $this->session->setSession(
+                $this->auth->authenticate($username, $password)
             );
 
             return $response

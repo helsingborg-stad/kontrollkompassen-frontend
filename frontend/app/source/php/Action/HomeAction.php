@@ -5,23 +5,18 @@ declare(strict_types=1);
 namespace KoKoP\Action;
 
 use Psr\Http\Message\ResponseInterface as Response;
+use KoKoP\Interfaces\AbstractSession;
+use KoKoP\Renderer\BladeTemplateRenderer;
 
-use \KoKoP\Renderer\BladeTemplateRenderer;
-use \KoKoP\Interfaces\AbstractServices;
-
-final class HomeAction
+final readonly class HomeAction
 {
     public function __construct(
-        private AbstractServices $services,
+        private AbstractSession $session,
         private BladeTemplateRenderer $renderer
     ) {}
 
-    public function __invoke(Response $response): Response
-    {
-        if ($this->services
-            ->getSessionService()
-            ->isValidSession()
-        ) {
+    public function __invoke(Response $response): Response {
+        if ($this->session->isValidSession()) {
             return $response
                 ->withHeader('Location', '/uppslag')
                 ->withStatus(302);

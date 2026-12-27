@@ -13,39 +13,48 @@ use KoKoP\Interfaces\AbstractServices;
 
 final readonly class BladeTemplateRenderer
 {
-    public function __construct(private AbstractServices $services, private Messages $flash) {}
+    public function __construct(
+        private AbstractServices $services,
+        private Messages $flash
+    ) {}
 
-    /**
-     * @throws Exception
-     */
-    public function template(Response $response, string $template, array $data = []): Response
-    {
-        $session = $this->services->getSessionService();
-        $user = $session->getUser();
+    public function template(
+        Response $response,
+        string $template,
+        array $data = []
+    ): Response {
+        try {
+            $session = $this->services->getSessionService();
+            $user = $session->getUser();
 
-        preg_match('/KoKoP\\\Action\\\(.*?)Action/', $template, $matches);
-        $actionName = strtolower($matches[1]) ?? '';
+            preg_match('/KoKoP\\\Action\\\(.*?)Action/', $template, $matches);
+            $actionName = strtolower($matches[1]) ?? '';
 
-        $blade = new ComponentLibraryInit(['viewPaths' => VIEWS_PATH])->getEngine();
-        $bladeResult = $blade->makeView(
-            'pages.' . $actionName,
-            $data,
-            [
-                'flash' => $this->flash,
-                'assets' => self::_getAssets() ?? false,
-                'formattedUser' => $user ? $user->format() : null,
-                'isAuthenticated' => $session->isValidSession(),
-                'debugResponse' => $this->services->getConfigService()->getValue('DEBUG'),
-            ]
-        )->render();
+            $blade = new ComponentLibraryInit(['viewPaths' => VIEWS_PATH])->getEngine();
+            $bladeResult = $blade->makeView(
+                'pages.' . $actionName,
+                $data, [
+                    'flash' => $this->flash,
+                    'assets' => self::_getAssets() ?? false,
+                    'formattedUser' => $user ? $user->format() : null,
+                    'isAuthenticated' => $session->isValidSession(),
+                    'debugResponse' => $this->services->getConfigService()->getValue('DEBUG'),
+                ]
+            )->render();
 
-        $response->getBody()->write(preg_replace('/(id|href)=""/', '', $bladeResult));
-
-        return $response;
+            $response
+                ->getBody()
+                ->write(preg_replace('/(id|href)=""/', '', $bladeResult));
+        } catch (Exception $e) {
+            $response
+                ->getBody()
+                ->write($e->getMessage());
+        } finally {
+            return $response;
+        }
     }
 
-    private static function _getAssets(): array
-    {
+    private static function _getAssets(): array {
         $manifestFile = BASE_PATH . 'assets/dist/manifest.json';
 
         if (!file_exists($manifestFile)) {

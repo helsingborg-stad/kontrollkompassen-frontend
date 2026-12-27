@@ -4,32 +4,31 @@ declare(strict_types=1);
 
 namespace KoKoP\Action;
 
-use \KoKoP\Renderer\BladeTemplateRenderer;
-use \KoKoP\Interfaces\AbstractServices;
-use \KoKoP\Helper\Stream\FileStream;
 use Psr\Http\Message\ResponseInterface as Response;
-use Psr\Http\Message\ServerRequestInterface as Request;
-use \KoKoP\Helper\Organization\OrganizationException;
-use \KoKoP\Enums\OrganizationErrorReason;
+use KoKoP\Interfaces\AbstractConfig;
+use KoKoP\Interfaces\AbstractSession;
+use KoKoP\Renderer\BladeTemplateRenderer;
+use KoKoP\Helper\Stream\FileStream;
+use KoKoP\Helper\Organization\OrganizationException;
+use KoKoP\Enums\OrganizationErrorReason;
 
-final class AdminAction
+final readonly class AdminAction
 {
     public function __construct(
-        private AbstractServices $services,
+        private AbstractSession $session,
+        private AbstractConfig $config,
         private BladeTemplateRenderer $renderer
     ) {}
 
     public function __invoke(Response $response): Response
     {
-        if (!$this->services
-            ->getSessionService()
-            ->isValidSession()) {
+        if (!$this->session->isValidSession()) {
             return $response
                 ->withHeader('Location', '/')
                 ->withStatus(302);
         }
 
-        $userGroups = $this->services->getSessionService()->getUser()->getGroups();
+        $userGroups = $this->session->getUser()->getGroups();
         $isBasicUser = empty($userGroups);
 
         if ($isBasicUser) {
@@ -45,17 +44,17 @@ final class AdminAction
             );
     }
 
-    public function downloadHistory(Request $request, Response $response)
-    {
-        if (!$this->services
-            ->getSessionService()
-            ->isValidSession()) {
+    /**
+     * @throws OrganizationException
+     */
+    public function downloadHistory(Response $response): Response {
+        if (!$this->session->isValidSession()) {
             return $response
                 ->withHeader('Location', '/')
                 ->withStatus(302);
         }
 
-        $userGroups = $this->services->getSessionService()->getUser()->getGroups();
+        $userGroups = $this->session->getUser()->getGroups();
         $isBasicUser = empty($userGroups);
 
         if ($isBasicUser) {
@@ -65,11 +64,9 @@ final class AdminAction
         }
 
         try {
-            $config = $this->services->getConfigService();
-
             $fileStream = new FileStream(
-                $config->getValue('API_KEY', '123abc'),
-                $config->getValue('API_URL', '') . '/history/export/csv'
+                $this->config->getValue('API_KEY', '123abc'),
+                $this->config->getValue('API_URL', '') . '/history/export/csv'
             );
 
             $responseWithBody = $response->withBody($fileStream->fetch([]));
@@ -84,7 +81,7 @@ final class AdminAction
                     "attachment; filename*=UTF-8''" . ($fileStream->getFilename() ?: "history.csv")
                 );
         } catch (\TypeError $e) {
-            throw new OrganizationException(OrganizationErrorReason::InvalidLengthSelected);
+            throw new OrganizationException(OrganizationErrorReason::InvalidLengthSelected, $e);
         } catch (\Exception $e) {
             throw new OrganizationException(OrganizationErrorReason::ServiceError, $e);
         }

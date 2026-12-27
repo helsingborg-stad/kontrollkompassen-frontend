@@ -12,7 +12,6 @@ use KoKoP\Interfaces\AbstractCache;
 use KoKoP\Interfaces\AbstractRequest;
 use KoKoP\Interfaces\AbstractServices;
 use KoKoP\Services\RuntimeServices;
-use KoKoP\Services\ServicesFactory;
 use function DI\{factory, autowire, get};
 
 use KoKoP\Helper\MissingEnvKeysException;
@@ -44,10 +43,10 @@ return [
     AbstractCookie::class => autowire(Cookie::class),
     AbstractSession::class => autowire(Session::class),
     AbstractOrganization::class => autowire(Organization::class),
-    AbstractCache::class => fn (AbstractConfig $config, AbstractSecure $secrure) =>
+    AbstractCache::class => fn (AbstractConfig $config, AbstractSecure $secure) =>
             $config->getValue('PREDIS')
-                ? new RedisCache($config, $secrure)
-                : new MemoryCache($secrure),
+                ? new RedisCache($config, $secure)
+                : new MemoryCache($secure),
     AbstractRequest::class => autowire(CachableRequest::class)
         ->constructorParameter('request', get(Request::class)),
     AbstractAuth::class => factory([AuthFactory::class, 'create']),
