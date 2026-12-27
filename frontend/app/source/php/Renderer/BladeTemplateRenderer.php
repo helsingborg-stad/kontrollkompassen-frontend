@@ -8,13 +8,14 @@ use ComponentLibrary\Init as ComponentLibraryInit;
 use Exception;
 use Psr\Http\Message\ResponseInterface as Response;
 use Slim\Flash\Messages;
-
-use KoKoP\Interfaces\AbstractServices;
+use KoKoP\Interfaces\AbstractConfig;
+use KoKoP\Interfaces\AbstractSession;
 
 final readonly class BladeTemplateRenderer
 {
     public function __construct(
-        private AbstractServices $services,
+        private AbstractSession $session,
+        private AbstractConfig $config,
         private Messages $flash
     ) {}
 
@@ -24,8 +25,7 @@ final readonly class BladeTemplateRenderer
         array $data = []
     ): Response {
         try {
-            $session = $this->services->getSessionService();
-            $user = $session->getUser();
+            $user = $this->session->getUser();
 
             preg_match('/KoKoP\\\Action\\\(.*?)Action/', $template, $matches);
             $actionName = strtolower($matches[1]) ?? '';
@@ -37,8 +37,8 @@ final readonly class BladeTemplateRenderer
                     'flash' => $this->flash,
                     'assets' => self::_getAssets() ?? false,
                     'formattedUser' => $user ? $user->format() : null,
-                    'isAuthenticated' => $session->isValidSession(),
-                    'debugResponse' => $this->services->getConfigService()->getValue('DEBUG'),
+                    'isAuthenticated' => $this->session->isValidSession(),
+                    'debugResponse' => $this->config->getValue('DEBUG'),
                 ]
             )->render();
 
