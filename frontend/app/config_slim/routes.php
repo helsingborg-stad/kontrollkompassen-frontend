@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 use Slim\App;
 
-use \KoKoP\Action\HomeAction;
-use \KoKoP\Action\LoginAction;
-use \KoKoP\Action\LogoutAction;
-use \KoKoP\Action\UppslagAction;
-use \KoKoP\Action\UppslagBasicAction;
-use \KoKoP\Action\ForgotPasswordAction;
-use \KoKoP\Action\AdminAction;
+use KoKoP\Action\HomeAction;
+use KoKoP\Action\LoginAction;
+use KoKoP\Action\LogoutAction;
+use KoKoP\Action\UppslagAction;
+use KoKoP\Action\UppslagBasicAction;
+use KoKoP\Action\ForgotPasswordAction;
+use KoKoP\Action\AdminAction;
+use KoKoP\Action\TestAction;
 
 return function (App $app): void {
     $app->get('/', HomeAction::class);
