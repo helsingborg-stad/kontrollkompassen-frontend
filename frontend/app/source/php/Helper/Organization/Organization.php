@@ -9,7 +9,6 @@ use Psr\Http\Message\ResponseInterface as Response;
 use \KoKoP\Interfaces\AbstractConfig;
 use \KoKoP\Interfaces\AbstractOrganization;
 use \KoKoP\Interfaces\AbstractUser;
-use \KoKoP\Helper\Organization\OrganizationException;
 use \KoKoP\Enums\OrganizationErrorReason;
 use \KoKoP\Helper\Sanitize;
 use \KoKoP\Helper\Stream\FileStream;
@@ -17,7 +16,7 @@ use \KoKoP\Helper\Stream\FileStream;
 const DEFAULT_FILENAME = 'uppslag.xlsx';
 const DEFAULT_CONTENT_TYPE = 'application/octet-stream';
 
-class Organization implements AbstractOrganization
+final readonly class Organization implements AbstractOrganization
 {
     public function __construct(private AbstractConfig $config) {}
 
@@ -56,7 +55,7 @@ class Organization implements AbstractOrganization
                     "attachment; filename*=UTF-8''" . ($fileStream->getFilename() ?: DEFAULT_FILENAME)
                 );
         } catch (\TypeError $e) {
-            throw new OrganizationException(OrganizationErrorReason::InvalidLengthSelected);
+            throw new OrganizationException(OrganizationErrorReason::InvalidLengthSelected, $e);
         } catch (\Exception $e) {
             throw new OrganizationException(OrganizationErrorReason::ServiceError, $e);
         }
