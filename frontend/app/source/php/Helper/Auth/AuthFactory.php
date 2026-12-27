@@ -7,8 +7,6 @@ namespace KoKoP\Helper\Auth;
 use KoKoP\Interfaces\AbstractRequest;
 use KoKoP\Interfaces\AbstractAuth;
 use KoKoP\Interfaces\AbstractConfig;
-use KoKoP\Helper\Auth\AuthAllowAll;
-use KoKoP\Helper\Auth\Auth;
 
 class AuthFactory
 {

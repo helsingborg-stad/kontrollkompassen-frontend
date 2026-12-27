@@ -4,25 +4,18 @@ declare(strict_types=1);
 
 namespace KoKoP\Helper\Auth;
 
-use \KoKoP\Enums\AuthErrorReason;
+use Exception;
+use KoKoP\Enums\AuthErrorReason;
 
-class AuthException extends \Exception
+class AuthException extends Exception
 {
-    function __construct(AuthErrorReason $reason)
-    {
-        match ($reason) {
-            AuthErrorReason::HttpError => parent::__construct(
-                "Authenticeringsservern svarade inte",
-                AuthErrorReason::HttpError->value
-            ),
-            AuthErrorReason::InvalidCredentials => parent::__construct(
-                "Felaktig användarinformation",
-                AuthErrorReason::InvalidCredentials->value
-            ),
-            AuthErrorReason::Unauthorized => parent::__construct(
-                "Ej auktoriserad",
-                AuthErrorReason::Unauthorized->value
-            ),
+    function __construct(AuthErrorReason $r) {
+        $message = match ($r) {
+            AuthErrorReason::HttpError => "Authenticeringsservern svarade inte",
+            AuthErrorReason::InvalidCredentials => "Felaktig användarinformation",
+            AuthErrorReason::Unauthorized => "Ej auktoriserad",
         };
+
+        parent::__construct($message, $r->value);
     }
 }

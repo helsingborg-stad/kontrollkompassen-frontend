@@ -3,16 +3,16 @@
 declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use \KoKoP\Helper\Auth\Auth;
-use \KoKoP\Enums\AuthErrorReason;
-use \KoKoP\Helper\Config;
-use \KoKoP\Helper\Request;
-use \KoKoP\Helper\Response;
-use \KoKoP\Interfaces\AbstractRequest;
+use KoKoP\Helper\Auth\Auth;
+use KoKoP\Enums\AuthErrorReason;
+use KoKoP\Helper\Config;
+use KoKoP\Helper\Request;
+use KoKoP\Helper\Response;
+use KoKoP\Interfaces\AbstractRequest;
 
 final class AuthTest extends TestCase
 {
-    private $data;
+    private object $data;
 
     protected function setUp(): void
     {
@@ -48,7 +48,7 @@ final class AuthTest extends TestCase
         $auth = new Auth(new Config(['ADVANCED_USER_AD_GROUPS' => ['cn']]), $mock);
         $user = $auth->authenticate('samaccountname', 'samaccountname');
 
-        $this->assertEquals($user->getAccountName(), 'samaccountname');
+        $this->assertEquals('samaccountname', $user->getAccountName());
     }
 
     public function testInvalidCredentialsException(): void
@@ -95,13 +95,13 @@ final class AuthTest extends TestCase
             'MS_AUTH' => 'MS_AUTH_VALUE'
         ]), new Request());
 
-        $this->assertEquals($auth->getEndpoint(), 'MS_AUTH_VALUE');
+        $this->assertEquals('MS_AUTH_VALUE', $auth->getEndpoint());
     }
 
     public function testConfigHasDefaultValues(): void
     {
         $auth = new Auth(new Config([]), new Request());
 
-        $this->assertEquals($auth->getEndpoint(), '');
+        $this->assertEquals('', $auth->getEndpoint());
     }
 }

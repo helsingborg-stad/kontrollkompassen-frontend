@@ -4,36 +4,34 @@ declare(strict_types=1);
 
 namespace KoKoP\Helper\Auth;
 
-use \KoKoP\Enums\AuthErrorReason;
-use \KoKoP\Interfaces\AbstractUser;
-use \KoKoP\Interfaces\AbstractRequest;
-use \KoKoP\Interfaces\AbstractAuth;
-use \KoKoP\Interfaces\AbstractConfig;
-use \KoKoP\Helper\Auth\AuthException;
-use \KoKoP\Helper\Sanitize;
-use \KoKoP\Models\User;
+use KoKoP\Enums\AuthErrorReason;
+use KoKoP\Interfaces\AbstractUser;
+use KoKoP\Interfaces\AbstractRequest;
+use KoKoP\Interfaces\AbstractAuth;
+use KoKoP\Interfaces\AbstractConfig;
+use KoKoP\Helper\Sanitize;
+use KoKoP\Models\User;
 use stdClass;
 
-class Auth implements AbstractAuth
+final readonly class Auth implements AbstractAuth
 {
-    private AbstractConfig $config;
-    protected AbstractRequest $request;
     protected string $endpoint;
 
-    public function __construct(AbstractConfig $config, AbstractRequest $request)
-    {
-        $this->config = $config;
-        $this->request = $request;
+    public function __construct(
+        private AbstractConfig $config,
+        private AbstractRequest $request
+    ) {
         $this->endpoint = $config->getValue('MS_AUTH', '');
     }
 
-    public function getEndpoint(): string
-    {
+    public function getEndpoint(): string {
         return $this->endpoint;
     }
 
-    public function authenticate(string $name, string $password): AbstractUser
-    {
+    /**
+     * @throws AuthException
+     */
+    public function authenticate(string $name, string $password): AbstractUser {
         $response = $this->request->post($this->endpoint . '/user/current', [
             'username' => $name,
             'password' => Sanitize::password($password)

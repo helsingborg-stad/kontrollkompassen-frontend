@@ -17,7 +17,7 @@ class AuthAllowAll implements AbstractAuth
 
     public function authenticate(string $name, string $password): AbstractUser
     {
-        $user = new User(null, (object) [
+        return new User(null, (object) [
             'samaccountname' => 'dude1234',
             'memberof' => 'CN=DEVELOPER',
             'company' => 'DudeCorp',
@@ -25,7 +25,5 @@ class AuthAllowAll implements AbstractAuth
             'sn' => 'McDuder',
             'mail' => 'Dude.McDuder@example.com',
         ]);
-
-        return $user;
     }
 }
