@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace KoKoP\Helper;
 
-use \Dotenv\Dotenv;
-use \KoKoP\Interfaces\AbstractEnvLoader;
+use Dotenv\Dotenv;
+use KoKoP\Interfaces\AbstractEnvLoader;
+use RuntimeException;
 
-class DotEnvLoader implements AbstractEnvLoader
+readonly class DotEnvLoader implements AbstractEnvLoader
 {
     public function __construct(
-        private string $path,
+        private string  $path,
         private ?string $filename = null
     ) {}
 
@@ -28,7 +29,7 @@ class DotEnvLoader implements AbstractEnvLoader
     {
         $f = empty($this->filename) ? '.env' : $this->filename;
         if (!file_exists($this->path . $f)) {
-            throw new \RuntimeException("Environment file not found: " . $this->path . $f, 500);
+            throw new RuntimeException("Environment file not found: " . $this->path . $f, 500);
         }
         return $f;
     }
