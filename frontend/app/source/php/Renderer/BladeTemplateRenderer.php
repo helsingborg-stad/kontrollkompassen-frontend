@@ -13,45 +13,23 @@ use KoKoP\Interfaces\AbstractSession;
 
 final readonly class BladeTemplateRenderer
 {
-    public function __construct(
-        private AbstractSession $session,
-        private AbstractConfig $config,
-        private Messages $flash
-    ) {}
+    public function __construct(private AbstractSession $session, private AbstractConfig $config, private Messages $flash) { }
 
-    public function template(
-        Response $response,
-        string $template,
-        array $data = []
-    ): Response {
-        try {
-            $user = $this->session->getUser();
+    /**
+     * @throws Exception
+     */
+    public function template(Response $response, string $template, array $data = []): Response {
+        $user = $this->session->getUser();
 
-            preg_match('/KoKoP\\\Action\\\(.*?)Action/', $template, $matches);
-            $actionName = strtolower($matches[1]) ?? '';
+        preg_match('/KoKoP\\\Action\\\(.*?)Action/', $template, $matches);
+        $actionName = strtolower($matches[1]) ?? '';
 
-            $blade = new ComponentLibraryInit(['viewPaths' => VIEWS_PATH])->getEngine();
-            $bladeResult = $blade->makeView(
-                'pages.' . $actionName,
-                $data, [
-                    'flash' => $this->flash,
-                    'assets' => self::_getAssets() ?? false,
-                    'formattedUser' => $user ? $user->format() : null,
-                    'isAuthenticated' => $this->session->isValidSession(),
-                    'debugResponse' => $this->config->getValue('DEBUG'),
-                ]
-            )->render();
+        $blade = new ComponentLibraryInit(['viewPaths' => VIEWS_PATH])->getEngine();
+        $bladeResult = $blade->makeView('pages.' . $actionName, $data, ['flash' => $this->flash, 'assets' => self::_getAssets() ?? false, 'formattedUser' => $user ? $user->format() : null, 'isAuthenticated' => $this->session->isValidSession(), 'debugResponse' => $this->config->getValue('DEBUG'),])->render();
 
-            $response
-                ->getBody()
-                ->write(preg_replace('/(id|href)=""/', '', $bladeResult));
-        } catch (Exception $e) {
-            $response
-                ->getBody()
-                ->write($e->getMessage());
-        } finally {
-            return $response;
-        }
+        $response->getBody()->write(preg_replace('/(id|href)=""/', '', $bladeResult));
+
+        return $response;
     }
 
     private static function _getAssets(): array {
@@ -61,13 +39,6 @@ final readonly class BladeTemplateRenderer
             return [];
         }
 
-        return array_map(
-            fn($file) => [
-                'file' => $file,
-                'type' => pathinfo($file, PATHINFO_EXTENSION),
-                'id' => md5($file)
-            ],
-            json_decode(file_get_contents($manifestFile), true)
-        );
+        return array_map(fn($file) => ['file' => $file, 'type' => pathinfo($file, PATHINFO_EXTENSION), 'id' => md5($file)], json_decode(file_get_contents($manifestFile), true));
     }
 }
