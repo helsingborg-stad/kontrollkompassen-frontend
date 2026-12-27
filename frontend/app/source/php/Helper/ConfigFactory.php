@@ -39,7 +39,6 @@ class ConfigFactory
 
     private static function _isJson(string $s): bool
     {
-        json_decode($s);
-        return (json_last_error() == JSON_ERROR_NONE);
+        return (json_validate($s));
     }
 }
