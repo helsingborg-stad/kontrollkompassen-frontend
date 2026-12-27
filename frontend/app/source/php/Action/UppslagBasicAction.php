@@ -8,24 +8,24 @@ use Exception;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
+use KoKoP\Interfaces\AbstractConfig;
+use KoKoP\Interfaces\AbstractSession;
 use KoKoP\Renderer\BladeTemplateRenderer;
-use KoKoP\Interfaces\AbstractServices;
-use KoKoP\Helper\Organization\OrganizationException;
 use KoKoP\Enums\OrganizationErrorReason;
+use KoKoP\Helper\Organization\OrganizationException;
 use KoKoP\Helper\Request as HelperRequest;
 
 readonly final class UppslagBasicAction
 {
     public function __construct(
-		private AbstractServices $services,
+        private AbstractSession $session,
+        private AbstractConfig $config,
 	    private BladeTemplateRenderer $renderer
     ) {}
 
     public function index(Response $response): Response
     {
-        $session = $this->services->getSessionService();
-
-        if (!$session->isValidSession()) {
+        if (!$this->session->isValidSession()) {
             return $response
                 ->withHeader('Location', '/')
                 ->withStatus(302);
@@ -40,9 +40,7 @@ readonly final class UppslagBasicAction
     public function fetch(Request $request, Response $response): Response
     {
         try {
-            $session = $this->services->getSessionService();
-
-            if (!$session->isValidSession()) {
+            if (!$this->session->isValidSession()) {
                 return $response
                     ->withHeader('Location', '/')
                     ->withStatus(302);
@@ -50,13 +48,12 @@ readonly final class UppslagBasicAction
 
             $orgNo = $request->getParsedBody()['orgno'];
 
-            $config = $this->services->getConfigService();
-            $apiUrl = $config->getValue('API_URL', '') . '/export/json';
-			$apiNotificationUrl = $config->getValue('API_URL', '') . '/notification';
-            $apiKey = $config->getValue('API_KEY', '');
-            $user = $this->services->getSessionService()->getUser();
+            $apiUrl = $this->config->getValue('API_URL', '') . '/export/json';
+			$apiNotificationUrl = $this->config->getValue('API_URL', '') . '/notification';
+            $apiKey = $this->config->getValue('API_KEY', '');
+            $user = $this->session->getUser();
 
-            $servicesUrl = $config->getValue('API_URL', '') . '/services';
+            $servicesUrl = $this->config->getValue('API_URL', '') . '/services';
             $servicesListRequest = new HelperRequest();
             $servicesListResponse = $servicesListRequest->get($servicesUrl, [
                 'mode' => 'basic'
