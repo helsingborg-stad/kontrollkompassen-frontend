@@ -7,9 +7,7 @@ namespace KoKoP\Helper\Stream;
 use Psr\Http\Message\StreamInterface;
 use Slim\Psr7\Stream as SlimStream;
 
-use \KoKoP\Helper\Stream\NullStream;
-
-class StreamFactory
+readonly class StreamFactory
 {
     public function __construct(
         private mixed $url,
@@ -36,8 +34,9 @@ class StreamFactory
             '://' . parse_url($this->url, PHP_URL_HOST) .
             (parse_url($this->url, PHP_URL_PORT) ? ':' . parse_url($this->url, PHP_URL_PORT) : '');
 
-        return fopen($baseUrl . '/docs', 'r', false, stream_context_create(['http' => ['method' => 'GET']]))
-            ? 200
-            : 404;
+        return fopen($baseUrl . '/docs', 'r',
+            false,
+            stream_context_create(['http' => ['method' => 'GET']])
+        ) ? 200 : 404;
     }
 }
