@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace KoKoP\Action;
 
 
-use KoKoP\Interfaces\AbstractAuth;
-use KoKoP\Interfaces\AbstractSession;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
 use KoKoP\Helper\Auth\AuthException;
 use KoKoP\Helper\Validate as Validate;
-use KoKoP\Renderer\BladeTemplateRenderer;
 use KoKoP\Enums\AuthErrorReason;
+use KoKoP\Interfaces\AbstractAuth;
+use KoKoP\Interfaces\AbstractSession;
+use KoKoP\Renderer\Template;
 
 final readonly class LoginAction
 {
     public function __construct(
         private AbstractSession $session,
         private AbstractAuth $auth,
-        private BladeTemplateRenderer $renderer
+        private Template $template
     ) {}
 
     public function index(Response $response): Response
@@ -41,10 +41,10 @@ final readonly class LoginAction
 //            self::class,
 //            ['action' => null]
 //        );
+        return $this->template->render($response, self::class, ['action' => null]);
     }
 
-    public function login(Request $request, Response $response): Response
-    {
+    public function login(Request $request, Response $response): Response {
         try {
             $body = $request->getParsedBody();
             $username = $body['username'] ?? false;
@@ -57,12 +57,10 @@ final readonly class LoginAction
             };
 
             if ($action) {
-                return $this->renderer
-                    ->template($response, self::class, [
-                        'action' => $action,
-                        'username' => $username,
-                    ])
-                    ->withStatus(400);
+                return $this->template->render($response, self::class, [
+                    'action'   => $action,
+                    'username' => $username,
+                ])->withStatus(400);
             }
 
             $this->session->setSession(
@@ -78,13 +76,10 @@ final readonly class LoginAction
                 default => $action = 'login-error',
             };
 
-            return $this
-                ->renderer
-                ->template($response, self::class, [
-                    'action' => $action,
-                    'username' => $username,
-                ])
-                ->withStatus(403);
+            return $this->template->render($response, self::class, [
+                'action'   => $action,
+                'username' => $username,
+            ])->withStatus(403);
         }
     }
 }

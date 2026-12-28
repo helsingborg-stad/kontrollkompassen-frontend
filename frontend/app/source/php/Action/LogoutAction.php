@@ -12,8 +12,7 @@ final readonly class LogoutAction
 {
     public function __construct(private AbstractSession $session) {}
 
-    public function logout(Request $request, Response $response): Response
-    {
+    public function logout(Request $request, Response $response): Response {
         $this->session->endSession();
 
         $request->withAttribute('action', 'logoutmsg');

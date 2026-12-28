@@ -6,13 +6,13 @@ namespace KoKoP\Action;
 
 use Psr\Http\Message\ResponseInterface as Response;
 use KoKoP\Interfaces\AbstractSession;
-use KoKoP\Renderer\BladeTemplateRenderer;
+use KoKoP\Renderer\Template;
 
 final readonly class HomeAction
 {
     public function __construct(
         private AbstractSession $session,
-        private BladeTemplateRenderer $renderer
+        private Template $template
     ) {}
 
     public function __invoke(Response $response): Response {
@@ -22,10 +22,6 @@ final readonly class HomeAction
                 ->withStatus(302);
         }
 
-        return $this->renderer
-            ->template(
-                $response,
-                self::class
-            );
+        return $this->template->render($response, self::class);
     }
 }

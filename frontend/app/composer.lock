@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d6a897fd1bb6b48e9a216bee48e7459e",
+    "content-hash": "6edaf7cedbfa6ea3bae828d21983f79d",
     "packages": [
         {
             "name": "bryanjhv/slim-session",
@@ -409,25 +409,27 @@
         },
         {
             "name": "helsingborg-stad/component-library",
-            "version": "4.65.8",
+            "version": "6.12.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/helsingborg-stad/component-library.git",
-                "reference": "cee7859cf0549f7a20372d9ef79f2ce64e356683"
+                "reference": "a4ea4abe695cfe046611c1c81707ac00995334d8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/helsingborg-stad/component-library/zipball/cee7859cf0549f7a20372d9ef79f2ce64e356683",
-                "reference": "cee7859cf0549f7a20372d9ef79f2ce64e356683",
+                "url": "https://api.github.com/repos/helsingborg-stad/component-library/zipball/a4ea4abe695cfe046611c1c81707ac00995334d8",
+                "reference": "a4ea4abe695cfe046611c1c81707ac00995334d8",
                 "shasum": ""
             },
             "require": {
                 "helsingborg-stad/blade": "^3.5.0",
-                "helsingborg-stad/wpservice": "^2.0",
-                "php": "^8.0"
+                "helsingborg-stad/material-design-icons-json-svg-font-reduced": "^1.0",
+                "helsingborg-stad/wpservice": "^3.0",
+                "php": "^8.2|^8.3|^8.4|^8.5"
             },
             "require-dev": {
                 "carthage-software/mago": "^1.0.0-rc.3",
+                "doctrine/instantiator": "2.0.*",
                 "mockery/mockery": "^1.6",
                 "phpunit/phpunit": "^9.6"
             },
@@ -450,27 +452,60 @@
             "description": "A library of components for use in WordPress",
             "support": {
                 "issues": "https://github.com/helsingborg-stad/component-library/issues",
-                "source": "https://github.com/helsingborg-stad/component-library/tree/4.65.8"
+                "source": "https://github.com/helsingborg-stad/component-library/tree/6.12.0"
             },
-            "time": "2026-02-24T11:31:49+00:00",
-            "published-time": "2026-02-24T11:31:55+00:00"
+            "time": "2026-12-17T14:54:16+00:00",
+            "published-time": "2026-12-17T14:54:24+00:00"
         },
         {
-            "name": "helsingborg-stad/wpservice",
-            "version": "2.0.9",
+            "name": "helsingborg-stad/material-design-icons-json-svg-font-reduced",
+            "version": "v1.0.2",
             "source": {
                 "type": "git",
-                "url": "https://github.com/helsingborg-stad/wpservice.git",
-                "reference": "3ed37137b25defbc98e24904f8523ea2f86e3c24"
+                "url": "https://github.com/helsingborg-stad/material-design-icons-json-svg-font-reduced.git",
+                "reference": "199ff12b18ba1ea4a49f4f38273bc386ff066912"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/helsingborg-stad/wpservice/zipball/3ed37137b25defbc98e24904f8523ea2f86e3c24",
-                "reference": "3ed37137b25defbc98e24904f8523ea2f86e3c24",
+                "url": "https://api.github.com/repos/helsingborg-stad/material-design-icons-json-svg-font-reduced/zipball/199ff12b18ba1ea4a49f4f38273bc386ff066912",
+                "reference": "199ff12b18ba1ea4a49f4f38273bc386ff066912",
+                "shasum": ""
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "HelsingborgStad\\MaterialSymbols\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "Apache-2.0"
+            ],
+            "description": "Reduced Material Symbols assets for Helsingborgs stad: outlined, rounded and sharp SVGs at weights 200, 400 and 600, plus variable WOFF2 fonts.",
+            "homepage": "https://github.com/helsingborg-stad/material-design-icons-json-svg-font-reduced",
+            "support": {
+                "issues": "https://github.com/helsingborg-stad/material-design-icons-json-svg-font-reduced/issues",
+                "source": "https://github.com/helsingborg-stad/material-design-icons-json-svg-font-reduced"
+            },
+            "time": "2026-10-02T11:54:28+00:00",
+            "published-time": "2026-10-02T11:56:38+00:00"
+        },
+        {
+            "name": "helsingborg-stad/wpservice",
+            "version": "3.0.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/helsingborg-stad/wpservice.git",
+                "reference": "3886dab3c9ac8e28616181dfc08ccf0f13e1e07d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/helsingborg-stad/wpservice/zipball/3886dab3c9ac8e28616181dfc08ccf0f13e1e07d",
+                "reference": "3886dab3c9ac8e28616181dfc08ccf0f13e1e07d",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.2"
+                "php": "8.2 - 8.5"
             },
             "require-dev": {
                 "helsingborg-stad/phpcs": "^0.3.5",
@@ -500,10 +535,10 @@
             "description": "Simplifies WordPress integration by providing a centralized WpService that exposes global WordPress functions in a streamlined manner. Simplify your development workflow and enhance WordPress integration with ease.",
             "support": {
                 "issues": "https://github.com/helsingborg-stad/wpservice/issues",
-                "source": "https://github.com/helsingborg-stad/wpservice/tree/2.0.9"
+                "source": "https://github.com/helsingborg-stad/wpservice/tree/3.0.1"
             },
-            "time": "2025-10-07T11:25:27+00:00",
-            "published-time": "2025-10-07T11:25:31+00:00"
+            "time": "2026-12-14T12:41:22+00:00",
+            "published-time": "2026-12-14T12:41:27+00:00"
         },
         {
             "name": "illuminate/bus",
@@ -3432,16 +3467,16 @@
         },
         {
             "name": "voku/portable-ascii",
-            "version": "2.1.1",
+            "version": "2.1.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/voku/portable-ascii.git",
-                "reference": "8e1051fe39379367aecf014f41744ce7539a856f"
+                "reference": "50c513ec5ab7a47b81b6fce04a61eba791f37f55"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/voku/portable-ascii/zipball/8e1051fe39379367aecf014f41744ce7539a856f",
-                "reference": "8e1051fe39379367aecf014f41744ce7539a856f",
+                "url": "https://api.github.com/repos/voku/portable-ascii/zipball/50c513ec5ab7a47b81b6fce04a61eba791f37f55",
+                "reference": "50c513ec5ab7a47b81b6fce04a61eba791f37f55",
                 "shasum": ""
             },
             "require": {
@@ -3478,7 +3513,7 @@
             ],
             "support": {
                 "issues": "https://github.com/voku/portable-ascii/issues",
-                "source": "https://github.com/voku/portable-ascii/tree/2.1.1"
+                "source": "https://github.com/voku/portable-ascii/tree/2.1.2"
             },
             "funding": [
                 {
@@ -3502,8 +3537,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-04-26T05:33:54+00:00",
-            "published-time": "2026-04-26T05:43:38+00:00"
+            "time": "2026-12-27T14:30:30+00:00",
+            "published-time": "2026-12-27T15:45:28+00:00"
         }
     ],
     "packages-dev": [
@@ -5304,7 +5339,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": "^8.4"
+        "php": "~8.4"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

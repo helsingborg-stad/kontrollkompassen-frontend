@@ -15,8 +15,8 @@ return function (App $app) {
     // Only expose exception details in HTTP responses when DEBUG=true; errors
     // are always written to the log.
     $displayErrorDetails = $app->getContainer()
-        ->get(AbstractConfig::class)
-        ->getValue('DEBUG') === true;
+            ->get(AbstractConfig::class)
+            ->getValue('DEBUG') === true;
 
     $app->addErrorMiddleware($displayErrorDetails, true, true);
 };

@@ -25,9 +25,11 @@ use KoKoP\Interfaces\AbstractSecure;
 use KoKoP\Interfaces\AbstractCookie;
 use KoKoP\Interfaces\AbstractSession;
 use KoKoP\Interfaces\AbstractOrganization;
+use KoKoP\Interfaces\AbstractTemplateEngine;
+use KoKoP\Renderer\BladeTemplateEngine;
 
 return [
-    AbstractConfig::class => function () {
+    AbstractConfig::class         => function () {
         try {
             return ConfigFactory::create(
                 new DotEnvLoader(BASE_PATH . '../'),
@@ -37,15 +39,17 @@ return [
             exit(1);
         }
     },
-    AbstractSecure::class => autowire(Secure::class),
-    AbstractCookie::class => autowire(Cookie::class),
-    AbstractSession::class => autowire(Session::class),
-    AbstractOrganization::class => autowire(Organization::class),
-    AbstractCache::class => fn (AbstractConfig $config, AbstractSecure $secure) =>
-            $config->getValue('PREDIS')
-                ? new RedisCache($config, $secure)
-                : new MemoryCache($secure),
-    AbstractRequest::class => autowire(CachableRequest::class)
+    AbstractSecure::class         => autowire(Secure::class),
+    AbstractCookie::class         => autowire(Cookie::class),
+    AbstractSession::class        => autowire(Session::class),
+    AbstractOrganization::class   => autowire(Organization::class),
+    AbstractCache::class          => fn(AbstractConfig $config, AbstractSecure $secure) => $config->getValue('PREDIS')
+        ? new RedisCache($config, $secure)
+        : new MemoryCache($secure),
+    AbstractRequest::class        => autowire(CachableRequest::class)
         ->constructorParameter('request', get(Request::class)),
-    AbstractAuth::class => factory([AuthFactory::class, 'create']),
+    AbstractAuth::class           => factory([AuthFactory::class, 'create']),
+    AbstractTemplateEngine::class => autowire(BladeTemplateEngine::class),
+
+    \KoKoP\Action\IThing::class => autowire(\KoKoP\Action\MyThing::class),
 ];

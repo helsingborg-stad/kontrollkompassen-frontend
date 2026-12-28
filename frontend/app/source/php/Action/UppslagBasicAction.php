@@ -10,35 +10,30 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 
 use KoKoP\Interfaces\AbstractConfig;
 use KoKoP\Interfaces\AbstractSession;
-use KoKoP\Renderer\BladeTemplateRenderer;
 use KoKoP\Enums\OrganizationErrorReason;
 use KoKoP\Helper\Organization\OrganizationException;
 use KoKoP\Helper\Request as HelperRequest;
+use KoKoP\Renderer\Template;
 
 readonly final class UppslagBasicAction
 {
     public function __construct(
         private AbstractSession $session,
         private AbstractConfig $config,
-	    private BladeTemplateRenderer $renderer
+        private Template $template
     ) {}
 
-    public function index(Response $response): Response
-    {
+    public function index(Response $response): Response {
         if (!$this->session->isValidSession()) {
             return $response
                 ->withHeader('Location', '/')
                 ->withStatus(302);
         }
 
-        return $this->renderer->template(
-            $response,
-            self::class,
-        );
+        return $this->template->render($response, self::class);
     }
 
-    public function fetch(Request $request, Response $response): Response
-    {
+    public function fetch(Request $request, Response $response): Response {
         try {
             if (!$this->session->isValidSession()) {
                 return $response
@@ -49,17 +44,17 @@ readonly final class UppslagBasicAction
             $orgNo = $request->getParsedBody()['orgno'];
 
             $apiUrl = $this->config->getValue('API_URL', '') . '/export/json';
-			$apiNotificationUrl = $this->config->getValue('API_URL', '') . '/notification';
+            $apiNotificationUrl = $this->config->getValue('API_URL', '') . '/notification';
             $apiKey = $this->config->getValue('API_KEY', '');
             $user = $this->session->getUser();
 
             $servicesUrl = $this->config->getValue('API_URL', '') . '/services';
             $servicesListRequest = new HelperRequest();
             $servicesListResponse = $servicesListRequest->get($servicesUrl, [
-                'mode' => 'basic'
+                'mode' => 'basic',
             ], [
-                'x-api-key' => $apiKey,
-                'content-type' => 'application/json'
+                'x-api-key'    => $apiKey,
+                'content-type' => 'application/json',
             ]);
             if ($servicesListResponse->getStatusCode() !== 200) {
                 throw new OrganizationException(OrganizationErrorReason::ServiceError);
@@ -74,13 +69,13 @@ readonly final class UppslagBasicAction
 
             $postRequest = new HelperRequest();
             $postResponse = $postRequest->post($apiUrl, [
-                'orgNo' => (string) $orgNo,
-                'email' => $user->getMailAddress(),
-                'groups' => $user->getGroups(),
+                'orgNo'    => (string) $orgNo,
+                'email'    => $user->getMailAddress(),
+                'groups'   => $user->getGroups(),
                 'services' => $serviceIds,
             ], [
-                'x-api-key' => $apiKey,
-                'content-type' => 'application/json'
+                'x-api-key'    => $apiKey,
+                'content-type' => 'application/json',
             ]);
 
             $responseData = $postResponse->getContent();
@@ -109,41 +104,41 @@ readonly final class UppslagBasicAction
                 $checksAllZero = $hasAny && $allZero;
             }
 
-			if (!$checksAllZero) {
-				// Send notification
-				$postNotificationRequest = new HelperRequest();
-				$postNotificationResponse = $postNotificationRequest->post($apiNotificationUrl, [
-					'toEmail' => $user->getMailAddress(),
-					'orgName' => $orgName,
-					'orgNo' => (string) $orgNo,
-				], [
-					'x-api-key' => $apiKey,
-					'content-type' => 'application/json',
-				]);
+            if (!$checksAllZero) {
+                // Send notification
+                $postNotificationRequest = new HelperRequest();
+                $postNotificationResponse = $postNotificationRequest->post($apiNotificationUrl, [
+                    'toEmail' => $user->getMailAddress(),
+                    'orgName' => $orgName,
+                    'orgNo'   => (string) $orgNo,
+                ], [
+                    'x-api-key'    => $apiKey,
+                    'content-type' => 'application/json',
+                ]);
 
-				if ($postNotificationResponse->getStatusCode() !== 200) {
-					throw new OrganizationException(OrganizationErrorReason::ServiceError);
-				}
-			}
+                if ($postNotificationResponse->getStatusCode() !== 200) {
+                    throw new OrganizationException(OrganizationErrorReason::ServiceError);
+                }
+            }
 
-            return $this->renderer->template(
+            return $this->template->render(
                 $response,
                 self::class,
                 [
-                    'action' => $checksAllZero ? 'basic-lookup-ok' : 'basic-lookup-bad',
-                    'orgNo' => $orgNo,
-                    'orgName' => $orgName,
+                    'action'    => $checksAllZero ? 'basic-lookup-ok' : 'basic-lookup-bad',
+                    'orgNo'     => $orgNo,
+                    'orgName'   => $orgName,
                     'debugData' => json_encode($postResponse->getStatusCode()),
                 ]
             );
         } catch (Exception $e) {
-            return $this->renderer->template(
+            return $this->template->render(
                 $response->withStatus(500, $e->getMessage()),
                 self::class,
                 [
-                    'action' => 'orgno-malformed',
-                    'orgNo' => $orgNo ?? null,
-                    'errorMessage' => $e->getMessage(),
+                    'action'            => 'orgno-malformed',
+                    'orgNo'             => $orgNo ?? null,
+                    'errorMessage'      => $e->getMessage(),
                     'previousException' => $e->getPrevious()?->getMessage(),
                 ]
             );

@@ -11,7 +11,7 @@ use KoKoP\Enums\OrganizationErrorReason;
 use KoKoP\Interfaces\AbstractConfig;
 use KoKoP\Interfaces\AbstractOrganization;
 use KoKoP\Interfaces\AbstractSession;
-use KoKoP\Renderer\BladeTemplateRenderer;
+use KoKoP\Renderer\Template;
 use KoKoP\Helper\Organization\OrganizationException;
 use KoKoP\Helper\Request as HelperRequest;
 
@@ -22,10 +22,10 @@ final readonly class UppslagAction
         private AbstractSession $session,
         private AbstractConfig $config,
         private AbstractOrganization $organization,
-        private BladeTemplateRenderer $renderer
+        private Template $template
     ) {}
 
-    private function _isBasicUser(): bool {
+    private function isBasicUser(): bool {
         return empty($this->session
             ->getUser()
             ->getGroups()
@@ -42,17 +42,17 @@ final readonly class UppslagAction
                 ->withStatus(302);
         }
 
-        if ($this->_isBasicUser()) {
+        if ($this->isBasicUser()) {
             return $response
                 ->withHeader('Location', '/uppslag-enkel')
                 ->withStatus(302);
         }
 
-        return $this->renderer->template(
+        return $this->template->render(
             $response,
             self::class,
             [
-                'action' => null,
+                'action'   => null,
                 'services' => self::getServicesList(),
             ]
         );
@@ -77,13 +77,13 @@ final readonly class UppslagAction
                 $selectedServices
             );
         } catch (OrganizationException $e) {
-            return $this->renderer->template(
+            return $this->template->render(
                 $response->withStatus($e->getDetails()['httpErrorCode']),
                 self::class,
                 [
-                    'action' => 'orgno-malformed',
-                    'orgNo' => $orgNo ?? null,
-                    'services' => array_map(
+                    'action'       => 'orgno-malformed',
+                    'orgNo'        => $orgNo ?? null,
+                    'services'     => array_map(
                         function ($s) use ($selectedServices) {
                             $s['checked'] = in_array($s['id'], $selectedServices ?? [], true);
                             return $s;
@@ -107,7 +107,7 @@ final readonly class UppslagAction
         $servicesListResponse = $servicesListRequest->get($servicesUrl, [
             'mode' => 'advanced',
         ], [
-            'X-API-KEY' => $apiKey,
+            'X-API-KEY'    => $apiKey,
             'content-type' => 'application/json',
         ]);
 
@@ -120,8 +120,8 @@ final readonly class UppslagAction
 
         foreach ($servicesListData as $value) {
             $services[] = [
-                'id' => $value->id,
-                'label' => $value->label,
+                'id'      => $value->id,
+                'label'   => $value->label,
                 'checked' => $value->checked,
             ];
         }

@@ -7,21 +7,20 @@ namespace KoKoP\Action;
 use Psr\Http\Message\ResponseInterface as Response;
 use KoKoP\Interfaces\AbstractConfig;
 use KoKoP\Interfaces\AbstractSession;
-use KoKoP\Renderer\BladeTemplateRenderer;
 use KoKoP\Helper\Stream\FileStream;
 use KoKoP\Helper\Organization\OrganizationException;
 use KoKoP\Enums\OrganizationErrorReason;
+use KoKoP\Renderer\Template;
 
 final readonly class AdminAction
 {
     public function __construct(
         private AbstractSession $session,
         private AbstractConfig $config,
-        private BladeTemplateRenderer $renderer
+        private Template $template
     ) {}
 
-    public function __invoke(Response $response): Response
-    {
+    public function __invoke(Response $response): Response {
         if (!$this->session->isValidSession()) {
             return $response
                 ->withHeader('Location', '/')
@@ -37,11 +36,7 @@ final readonly class AdminAction
                 ->withStatus(302);
         }
 
-        return $this->renderer
-            ->template(
-                $response,
-                self::class
-            );
+        return $this->template->render($response, self::class);
     }
 
     /**
