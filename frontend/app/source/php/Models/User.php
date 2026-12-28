@@ -78,7 +78,6 @@ class User implements AbstractUser, JsonSerializable
             }
 
             $groups[] = $value;
-            var_dump($groups);
         }
 
         return $groups;
