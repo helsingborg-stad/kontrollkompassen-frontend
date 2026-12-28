@@ -2,7 +2,7 @@
     'type' => 'warning',
     'message' => [
         'title' => $errorMessage,
-        'text' => $previousException ?? null,
+        'text' => $previousException ?? '',
         'size' => 'sm'
     ],
     'icon' => [

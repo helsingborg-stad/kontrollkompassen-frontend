@@ -9,7 +9,7 @@
         Logga in med ditt datorkonto
     @endtypography
 
-    @includeIf('notices.' . $action)
+    @includeIf('notices.' . $action ??= '')
 
     @form([
         'method' => 'POST',
@@ -20,11 +20,11 @@
                 @field([
                     'type' => 'text',
                     'name' => 'username',
-                    'label' => "Användarnamn",
+                    'label' => 'Användarnamn',
                     'required' => true,
-                    'autocomplete' => "username",
-                    'placeholder' => "T.ex: aaaa0000",
-                    'value' => isset($username) ? $username : null,
+                    'autocomplete' => 'username',
+                    'placeholder' => 'T.ex: aaaa0000',
+                    'value' => isset($username) ? $username : '',
                     'attributeList' => [
                         'autofocus' => 'autofocus'
                     ]
@@ -32,11 +32,11 @@
                 @endfield
 
                 @field([
-                    'label' => "Lösenord",
+                    'label' => 'Lösenord',
                     'type' => 'password',
                     'name' => 'password',
                     'required' => true,
-                    'autocomplete' => "new-password",
+                    'autocomplete' => 'new-password',
                     'invalidMessage' => 'Du måste ange ett lösenord.',
                 ])
                 @endfield

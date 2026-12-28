@@ -2,7 +2,7 @@
 @section('article')
 <div class="u-display--flex u-flex-direction--column u-flex--gridgap">
 
-    @includeIf('notices.' . $action)
+    @includeIf('notices.' . $action ??= '')
 
     @form([
         'method' => 'POST',
