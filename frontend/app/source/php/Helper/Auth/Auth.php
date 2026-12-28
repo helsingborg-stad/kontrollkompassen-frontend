@@ -48,7 +48,7 @@ final readonly class Auth implements AbstractAuth
         }
 
         $allowPublicAccess = $this->config->getValue('ALLOW_PUBLIC_ACCESS', false);
-        if ($allowPublicAccess === false && empty($user->getGroups())) {
+        if (!$allowPublicAccess && empty($user->getGroups())) {
             throw new AuthException(AuthErrorReason::Unauthorized);
         }
 
