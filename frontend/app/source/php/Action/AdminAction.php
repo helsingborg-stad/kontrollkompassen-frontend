@@ -10,43 +10,35 @@ use KoKoP\Interfaces\AbstractSession;
 use KoKoP\Helper\Stream\FileStream;
 use KoKoP\Helper\Organization\OrganizationException;
 use KoKoP\Enums\OrganizationErrorReason;
-use KoKoP\Renderer\Template;
+use KoKoP\Renderer\TemplateManager;
 
 final readonly class AdminAction
 {
     public function __construct(
         private AbstractSession $session,
         private AbstractConfig $config,
-        private Template $template
+        private TemplateManager $template
     ) {}
 
     public function __invoke(Response $response): Response {
-        $userGroups = $this->session->getUser()->getGroups();
-        $isBasicUser = empty($userGroups);
-
-        if ($isBasicUser) {
+        if ($this->isBasicUser()) {
+            // TODO: handle by middleware
             return $response
                 ->withHeader('Location', '/')
                 ->withStatus(302);
         }
 
-        return $this->template->render($response, self::class);
+        $html = $this->template->render(self::class);
+        $response->getBody()->write($html);
+        return $response;
     }
 
     /**
      * @throws OrganizationException
      */
     public function downloadHistory(Response $response): Response {
-        if (!$this->session->isValidSession()) {
-            return $response
-                ->withHeader('Location', '/')
-                ->withStatus(302);
-        }
-
-        $userGroups = $this->session->getUser()->getGroups();
-        $isBasicUser = empty($userGroups);
-
-        if ($isBasicUser) {
+        if ($this->isBasicUser()) {
+            // TODO: handle by middleware
             return $response
                 ->withHeader('Location', '/')
                 ->withStatus(302);
@@ -74,5 +66,9 @@ final readonly class AdminAction
         } catch (\Exception $e) {
             throw new OrganizationException(OrganizationErrorReason::ServiceError, $e);
         }
+    }
+
+    private function isBasicUser(): bool {
+        return empty($this->session->getUser()->getGroups());
     }
 }
