@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KoKoP\Helper;
 
-use \KoKoP\Interfaces\AbstractConfig;
+use KoKoP\Interfaces\AbstractConfig;
 
-class Config implements AbstractConfig
+readonly class Config implements AbstractConfig
 {
     public function __construct(private array $_config) {}
 
