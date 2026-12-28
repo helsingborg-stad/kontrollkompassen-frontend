@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace KoKoP\Renderer;
 
-use Psr\Http\Message\ResponseInterface as Response;
 use Slim\Flash\Messages;
 use KoKoP\Interfaces\AbstractConfig;
 use KoKoP\Interfaces\AbstractSession;
@@ -20,10 +19,9 @@ final readonly class Template
     ) {}
 
     public function render(
-        Response $response,
         string $template,
         array $data = []
-    ): Response {
+    ): string {
         $user = $this->session->getUser();
 
         $sharedData = [
@@ -34,19 +32,17 @@ final readonly class Template
             'debugResponse'   => $this->config->getValue('DEBUG'),
         ];
 
-        $html = $this->templateEngine->render(
-            self::getView($template),
-            [...$sharedData, ...$data],
+        return preg_replace(
+            '/(id|href)=""/',
+            '',
+            $this->templateEngine->render(
+                self::compileView($template),
+                [...$sharedData, ...$data],
+            )
         );
-
-        $response
-            ->getBody()
-            ->write(preg_replace('/(id|href)=""/', '', $html));
-
-        return $response;
     }
 
-    private static function getView($template): string {
+    private static function compileView($template): string {
         preg_match('/KoKoP\\\Action\\\(.*?)Action/', $template, $matches);
         return 'pages.' . strtolower($matches[1] ?? '');
     }
