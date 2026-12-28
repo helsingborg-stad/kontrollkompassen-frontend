@@ -19,7 +19,7 @@ class User implements AbstractUser, JsonSerializable
     private string $mail;
 
     public function __construct(
-        private ?AbstractConfig $config,
+        private readonly ?AbstractConfig $config,
         object $user = new stdClass
     ) {
         if (is_object($user)) {
@@ -32,33 +32,27 @@ class User implements AbstractUser, JsonSerializable
         }
     }
 
-    public function getAccountName(): string
-    {
+    public function getAccountName(): string {
         return $this->account;
     }
 
-    public function getCompanyName(): string
-    {
+    public function getCompanyName(): string {
         return $this->company;
     }
 
-    public function getDisplayName(): string
-    {
+    public function getDisplayName(): string {
         return $this->displayname;
     }
 
-    public function getLastName(): string
-    {
+    public function getLastName(): string {
         return $this->sn;
     }
 
-    public function getMailAddress(): string
-    {
+    public function getMailAddress(): string {
         return $this->mail;
     }
 
-    public function getGroups(): array
-    {
+    public function getGroups(): array {
         if (empty($this->memberof)) {
             return [];
         }
@@ -84,13 +78,13 @@ class User implements AbstractUser, JsonSerializable
             }
 
             $groups[] = $value;
+            var_dump($groups);
         }
 
         return $groups;
     }
 
-    public function getGroupsString(): string
-    {
+    public function getGroupsString(): string {
         $carry = '';
 
         foreach ($this->getGroups() as $key => $value) {
@@ -110,12 +104,11 @@ class User implements AbstractUser, JsonSerializable
         return rtrim($carry, ',');
     }
 
-    public function format(): object
-    {
+    public function format(): object {
         $u = [
-            'firstname' => '',
-            'lastname' => '',
-            'administration' => $this->company
+            'firstname'      => '',
+            'lastname'       => '',
+            'administration' => $this->company,
         ];
 
         if (isset($this->sn) && !empty($this->sn)) {
@@ -123,7 +116,7 @@ class User implements AbstractUser, JsonSerializable
             $u['firstname'] = trim(str_replace($this->sn, '', $names[0]));
             $u['lastname'] = $this->sn;
         } elseif (isset($this->mail) && strpos($this->mail, '.')) {
-            list($u['firstname'], $u['lastname']) = explode('.', strtok($this->mail, '@'), 2);
+            [$u['firstname'], $u['lastname']] = explode('.', strtok($this->mail, '@'), 2);
         } else {
             $tempData = trim(explode(' - ', $this->displayname, 2)[0]);
 
@@ -141,15 +134,14 @@ class User implements AbstractUser, JsonSerializable
         return (object) $u;
     }
 
-    public function jsonSerialize(): mixed
-    {
+    public function jsonSerialize(): mixed {
         return [
             'samaccountname' => $this->account,
-            'memberof' => $this->getGroupsString(),
-            'company' => $this->company,
-            'displayname' => $this->displayname,
-            'sn' => $this->sn,
-            'mail' => $this->mail,
+            'memberof'       => $this->getGroupsString(),
+            'company'        => $this->company,
+            'displayname'    => $this->displayname,
+            'sn'             => $this->sn,
+            'mail'           => $this->mail,
         ];
     }
 }
