@@ -38,9 +38,9 @@ final readonly class Organization implements AbstractOrganization
             $responseWithBody = $response
                 ->withBody(
                     $fileStream->fetch([
-                        'orgNo' => (string) $orgNo,
-                        'email' => $user->getMailAddress(),
-                        'groups' => $user->getGroups()['CN'] ?? [],
+                        'orgNo'    => (string) $orgNo,
+                        'email'    => $user->getMailAddress(),
+                        'groups'   => $user->getGroups()['CN'] ?? [],
                         'services' => array_keys($services),
                     ])
                 );
@@ -64,13 +64,12 @@ final readonly class Organization implements AbstractOrganization
     /**
      * @throws OrganizationException
      */
-    public function validateOrgNo(mixed $value): int
-    {
+    public function validateOrgNo(mixed $value): int {
         if (is_null($value) || $value === '') {
             throw new OrganizationException(OrganizationErrorReason::Empty);
         }
 
-        if(str_contains((string) $value, '-')) {
+        if (str_contains((string) $value, '-')) {
             if (!preg_match('/^(\d{6}|\d{8})-\d{4}$/', (string) $value)) {
                 throw new OrganizationException(OrganizationErrorReason::InvalidFormat);
             }
