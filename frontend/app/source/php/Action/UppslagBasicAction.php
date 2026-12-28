@@ -13,34 +13,24 @@ use KoKoP\Interfaces\AbstractSession;
 use KoKoP\Enums\OrganizationErrorReason;
 use KoKoP\Helper\Organization\OrganizationException;
 use KoKoP\Helper\Request as HelperRequest;
-use KoKoP\Renderer\Template;
+use KoKoP\Renderer\TemplateManager;
 
 readonly final class UppslagBasicAction
 {
     public function __construct(
         private AbstractSession $session,
         private AbstractConfig $config,
-        private Template $template
+        private TemplateManager $template
     ) {}
 
-    public function index(Response $response): Response {
-        if (!$this->session->isValidSession()) {
-            return $response
-                ->withHeader('Location', '/')
-                ->withStatus(302);
-        }
-
-        return $this->template->render($response, self::class);
+    public function __invoke(Response $response): Response {
+        $html = $this->template->render(self::class);
+        $response->getBody()->write($html);
+        return $response;
     }
 
     public function fetch(Request $request, Response $response): Response {
         try {
-            if (!$this->session->isValidSession()) {
-                return $response
-                    ->withHeader('Location', '/')
-                    ->withStatus(302);
-            }
-
             $orgNo = $request->getParsedBody()['orgno'];
 
             $apiUrl = $this->config->getValue('API_URL', '') . '/export/json';
