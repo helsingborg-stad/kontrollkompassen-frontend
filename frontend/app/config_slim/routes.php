@@ -15,18 +15,20 @@ use KoKoP\Action\TestAction;
 use KoKoP\Middleware\RequireLoginMiddleware;
 
 return function (App $app): void {
-    $app->get('/', HomeAction::class);
+    $app->group('', function (RouteCollectorProxy $g) {
+        $g->get('/', HomeAction::class);
+        $g->get('/login', [LoginAction::class, 'index']);
+        $g->post('/login', [LoginAction::class, 'login']);
+        $g->get('/glomt-losenord', ForgotPasswordAction::class);
+    });
 
-    $app->get('/login', [LoginAction::class, 'index']);
-    $app->post('/login', [LoginAction::class, 'login']);
-    $app->get('/glomt-losenord', ForgotPasswordAction::class);
     $app->get('/logout', [LogoutAction::class, 'logout']);
 
     $app->group('', function (RouteCollectorProxy $g) {
         $g->get('/uppslag', [UppslagAction::class, 'index']);
         $g->post('/uppslag', [UppslagAction::class, 'fetch']);
 
-        $g->get('/uppslag-enkel', [UppslagBasicAction::class, 'index']);
+        $g->get('/uppslag-enkel', UppslagBasicAction::class);
         $g->post('/uppslag-enkel', [UppslagBasicAction::class, 'fetch']);
 
         $g->get('/admin', AdminAction::class);
