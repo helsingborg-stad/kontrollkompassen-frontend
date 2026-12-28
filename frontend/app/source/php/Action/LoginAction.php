@@ -13,14 +13,14 @@ use KoKoP\Helper\Validate as Validate;
 use KoKoP\Enums\AuthErrorReason;
 use KoKoP\Interfaces\AbstractAuth;
 use KoKoP\Interfaces\AbstractSession;
-use KoKoP\Renderer\Template;
+use KoKoP\Renderer\TemplateManager;
 
 final readonly class LoginAction
 {
     public function __construct(
         private AbstractSession $session,
         private AbstractAuth $auth,
-        private Template $template
+        private TemplateManager $template
     ) {}
 
     public function index(Response $response): Response {
@@ -35,7 +35,9 @@ final readonly class LoginAction
                 ->withStatus(302);
         }
 
-        return $this->template->render($response, self::class, ['action' => null]);
+        $html = $this->template->render(self::class);
+        $response->getBody()->write($html);
+        return $response;
     }
 
     public function login(Request $request, Response $response): Response {
@@ -51,10 +53,12 @@ final readonly class LoginAction
             };
 
             if ($action) {
-                return $this->template->render($response, self::class, [
+                $html = $this->template->render(self::class, [
                     'action'   => $action,
                     'username' => $username,
-                ])->withStatus(400);
+                ]);
+                $response->getBody()->write($html);
+                return $response->withStatus(400);
             }
 
             $this->session->setSession(
