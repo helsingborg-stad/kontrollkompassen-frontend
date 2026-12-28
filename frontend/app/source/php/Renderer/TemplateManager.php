@@ -9,7 +9,7 @@ use KoKoP\Interfaces\AbstractConfig;
 use KoKoP\Interfaces\AbstractSession;
 use KoKoP\Interfaces\AbstractTemplateEngine;
 
-final readonly class Template
+final readonly class TemplateManager
 {
     public function __construct(
         private AbstractSession $session,
@@ -44,7 +44,7 @@ final readonly class Template
 
     private static function compileView($template): string {
         preg_match('/KoKoP\\\Action\\\(.*?)Action/', $template, $matches);
-        return 'pages.' . strtolower($matches[1] ?? '');
+        return 'pages.' . strtolower($matches[1] ?? 'e404');
     }
 
     private static function getAssets(): array | bool {
