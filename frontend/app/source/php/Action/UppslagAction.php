@@ -11,7 +11,7 @@ use KoKoP\Enums\OrganizationErrorReason;
 use KoKoP\Interfaces\AbstractConfig;
 use KoKoP\Interfaces\AbstractOrganization;
 use KoKoP\Interfaces\AbstractSession;
-use KoKoP\Renderer\Template;
+use KoKoP\Renderer\TemplateManager;
 use KoKoP\Helper\Organization\OrganizationException;
 use KoKoP\Helper\Request as HelperRequest;
 
@@ -22,7 +22,7 @@ final readonly class UppslagAction
         private AbstractSession $session,
         private AbstractConfig $config,
         private AbstractOrganization $organization,
-        private Template $template
+        private TemplateManager $template
     ) {}
 
     private function isBasicUser(): bool {
