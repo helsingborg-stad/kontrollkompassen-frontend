@@ -23,24 +23,18 @@ final readonly class LoginAction
         private Template $template
     ) {}
 
-    public function index(Response $response): Response
-    {
-		// TODO: revert after 4/1-27
-	    return $response
-		    ->withHeader('Location', '/')
-		    ->withStatus(302);
+    public function index(Response $response): Response {
+        // TODO: revert after 4/1-27
+        // return $response
+        //    ->withHeader('Location', '/')
+        //    ->withStatus(302);
 
-//        if ($this->session->isValidSession()) {
-//            return $response
-//                ->withHeader('Location', '/uppslag')
-//                ->withStatus(302);
-//        }
-//
-//        return $this->renderer->template(
-//            $response,
-//            self::class,
-//            ['action' => null]
-//        );
+        if ($this->session->isValidSession()) {
+            return $response
+                ->withHeader('Location', '/uppslag')
+                ->withStatus(302);
+        }
+
         return $this->template->render($response, self::class, ['action' => null]);
     }
 

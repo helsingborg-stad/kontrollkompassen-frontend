@@ -21,12 +21,6 @@ final readonly class AdminAction
     ) {}
 
     public function __invoke(Response $response): Response {
-        if (!$this->session->isValidSession()) {
-            return $response
-                ->withHeader('Location', '/')
-                ->withStatus(302);
-        }
-
         $userGroups = $this->session->getUser()->getGroups();
         $isBasicUser = empty($userGroups);
 
