@@ -9,7 +9,6 @@ use DI\Bridge\Slim\Bridge;
 
 /** @noinspection PhpUnhandledExceptionInspection */
 $container = new ContainerBuilder()
-    ->enableDefinitionCache()
     ->useAttributes(true)
     ->addDefinitions(BASE_PATH . 'config_slim/container.php')
     ->build();
