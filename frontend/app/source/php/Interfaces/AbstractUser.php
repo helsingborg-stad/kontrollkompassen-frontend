@@ -13,5 +13,5 @@ interface AbstractUser
     public function getLastName(): string;
     public function getMailAddress(): string;
     public function format(): object;
-    public function jsonSerialize(): mixed;
 }
+
