@@ -11,7 +11,6 @@ use KoKoP\Action\UppslagAction;
 use KoKoP\Action\UppslagBasicAction;
 use KoKoP\Action\ForgotPasswordAction;
 use KoKoP\Action\AdminAction;
-use KoKoP\Action\TestAction;
 use KoKoP\Middleware\RequireLoginMiddleware;
 
 return function (App $app): void {

@@ -54,6 +54,4 @@ return [
 
     AbstractAuth::class           => factory([AuthFactory::class, 'create']),
     AbstractTemplateEngine::class => autowire(BladeTemplateEngine::class),
-
-    \KoKoP\Action\IThing::class => autowire(\KoKoP\Action\MyThing::class),
 ];
