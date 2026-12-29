@@ -33,6 +33,4 @@ return function (App $app): void {
         $g->get('/admin', AdminAction::class);
         $g->post('/admin/downloadHistory', [AdminAction::class, 'downloadHistory']);
     })->add(RequireLoginMiddleware::class);
-
-    $app->get('/test', TestAction::class);
 };
