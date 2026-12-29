@@ -25,7 +25,7 @@ return function (App $app): void {
     $app->get('/logout', [LogoutAction::class, 'logout']);
 
     $app->group('', function (RouteCollectorProxy $g) {
-        $g->get('/uppslag', [UppslagAction::class, 'index']);
+        $g->get('/uppslag', UppslagAction::class);
         $g->post('/uppslag', [UppslagAction::class, 'fetch']);
 
         $g->get('/uppslag-enkel', UppslagBasicAction::class);

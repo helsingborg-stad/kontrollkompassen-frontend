@@ -35,39 +35,22 @@ final readonly class UppslagAction
     /**
      * @throws OrganizationException
      */
-    public function index(Response $response): Response {
-        if (!$this->session->isValidSession()) {
-            return $response
-                ->withHeader('Location', '/')
-                ->withStatus(302);
-        }
-
+    public function __invoke(Response $response): Response {
         if ($this->isBasicUser()) {
             return $response
                 ->withHeader('Location', '/uppslag-enkel')
                 ->withStatus(302);
         }
 
-        return $this->template->render(
-            $response,
-            self::class,
-            [
-                'action'   => null,
-                'services' => self::getServicesList(),
-            ]
-        );
+        $html = $this->template->render(self::class, ['services' => self::getServicesList()]);
+        $response->getBody()->write($html);
+        return $response;
     }
 
     public function fetch(Request $request, Response $response): Response {
         $selectedServices = @$request->getParsedBody()['selectedservices'];
 
         try {
-            if (!$this->session->isValidSession()) {
-                return $response
-                    ->withHeader('Location', '/')
-                    ->withStatus(302);
-            }
-
             $orgNo = @$request->getParsedBody()['orgno'];
 
             return $this->organization->generateDownload(
@@ -77,8 +60,7 @@ final readonly class UppslagAction
                 $selectedServices
             );
         } catch (OrganizationException $e) {
-            return $this->template->render(
-                $response->withStatus($e->getDetails()['httpErrorCode']),
+            $html = $this->template->render(
                 self::class,
                 [
                     'action'       => 'orgno-malformed',
@@ -93,6 +75,8 @@ final readonly class UppslagAction
                     'errorMessage' => $e->getMessage(),
                 ]
             );
+            $response->getBody()->write($html);
+            return $response->withStatus($e->getDetails()['httpErrorCode']);
         }
     }
 
