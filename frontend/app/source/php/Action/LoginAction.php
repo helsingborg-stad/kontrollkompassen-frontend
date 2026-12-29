@@ -74,10 +74,14 @@ final readonly class LoginAction
                 default => $action = 'login-error',
             };
 
-            return $this->template->render($response, self::class, [
-                'action'   => $action,
-                'username' => $username,
-            ])->withStatus(403);
+            $html = $this->template->render(self::class,
+                [
+                    'action'   => $action,
+                    'username' => $username,
+                ]
+            );
+            $response->getBody()->write($html);
+            return $response->withStatus(403);
         }
     }
 }
