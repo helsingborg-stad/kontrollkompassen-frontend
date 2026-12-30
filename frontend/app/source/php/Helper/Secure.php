@@ -22,7 +22,7 @@ class Secure implements AbstractSecure
     protected string $vector;
     protected string $key;
 
-    public function __construct(private readonly AbstractConfig $config) {
+    public function __construct(AbstractConfig $config) {
         $this->cipher = $config->getValue(
             'ENCRYPT_CIPHER',
             'AES-128-CTR'
