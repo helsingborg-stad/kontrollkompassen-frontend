@@ -16,51 +16,50 @@ class Cookie implements AbstractCookie
     protected array $server;
     protected array $cookie;
 
-    public function __construct()
-    {
+    public function __construct() {
         $this->server = $_SERVER;
         $this->cookie = $_COOKIE;
         $this->setcookie = function (string $key, mixed $data, mixed $options): bool {
             return setcookie($key, $data, $options);
         };
     }
-    protected function getOptions(int $expires): mixed
-    {
+
+    protected function getOptions(int $expires): mixed {
         return [
-            'expires' => $expires,
-            'path' => '/',
-            'domain' => $this->server['SERVER_NAME'],
-            'secure' => isset($this->server['HTTPS']) ? true : false,
+            'expires'  => $expires,
+            'path'     => '/',
+            'domain'   => $this->server['SERVER_NAME'],
+            'secure'   => isset($this->server['HTTPS']),
             'httponly' => false,
-            'samesite' => 'None'
+            'samesite' => 'None',
         ];
     }
-    public function setCookie(string $key, mixed $data = "", int $expires = -1): bool
-    {
+
+    public function setCookie(string $key, mixed $data = "", int $expires = -1): bool {
         return ($this->setcookie)(
             $key,
             $data,
             $this->getOptions($expires)
         );
     }
-    public function getCookie(string $key): string|null
-    {
-        return isset($this->cookie[$key]) ? $this->cookie[$key] : null;
+
+    public function getCookie(string $key): string | null {
+        return $this->cookie[$key] ?? null;
     }
-    public function removeCookie(string $key): bool
-    {
+
+    public function removeCookie(string $key): bool {
         return ($this->setcookie)(
             $key,
             "",
             $this->getOptions(-1)
         );
     }
-    public function getCookies(): array
-    {
+
+    public function getCookies(): array {
         return $this->cookie;
     }
-    public function getServerVars(): array
-    {
+
+    public function getServerVars(): array {
         return $this->server;
     }
 }
