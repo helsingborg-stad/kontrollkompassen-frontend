@@ -10,7 +10,7 @@ use Random\RandomException;
 
 class Secure implements AbstractSecure
 {
-    private const string CIPHER = 'aes-128-gcm';
+    private const string CIPHER = 'aes-256-gcm';
     private const int NONCE_LENGTH = 12;
     private const int TAG_LENGTH = 16;
 
