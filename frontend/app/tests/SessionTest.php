@@ -52,4 +52,23 @@ final class SessionTest extends TestCase
         $this->assertEquals('kokop_session', $session->getSessionName());
         $this->assertEquals(36000, $session->getSessionExpiration());
     }
+
+    private function createSessionWithCookie(string $value): Session {
+        $config = new Config([]);
+        $cookie = new MemoryCookie();
+        $cookie->setCookie('kokop_session', $value, time() + 100);
+
+        return new Session($config, new Secure($config), $cookie);
+    }
+
+    public function testRejectsGarbageCookie(): void {
+        $session = $this->createSessionWithCookie('garbage');
+        $this->assertFalse($session->getUser());
+        $this->assertFalse($session->isValidSession());
+    }
+
+    public function testRejectsCookieWithoutAccountName(): void {
+        $value = new Secure(new Config([]))->encrypt(['mail' => 'someone@example.com']);
+        $this->assertFalse($this->createSessionWithCookie($value)->isValidSession());
+    }
 }
