@@ -22,8 +22,7 @@ class Secure implements AbstractSecure
     protected string $vector;
     protected string $key;
 
-    public function __construct(AbstractConfig $config)
-    {
+    public function __construct(private readonly AbstractConfig $config) {
         $this->cipher = $config->getValue(
             'ENCRYPT_CIPHER',
             'AES-128-CTR'
@@ -38,30 +37,27 @@ class Secure implements AbstractSecure
         );
     }
 
-    public function getEncryptVector(): string
-    {
+    public function getEncryptVector(): string {
         return $this->vector;
     }
-    public function getEncryptCipher(): string
-    {
+
+    public function getEncryptCipher(): string {
         return $this->cipher;
     }
-    public function getEncryptKey(): string
-    {
+
+    public function getEncryptKey(): string {
         return $this->key;
     }
 
-    public function encrypt(mixed $data): string|false
-    {
+    public function encrypt(mixed $data): string | false {
         if (is_array($data) || is_object($data)) {
             $data = json_encode($data);
         }
         return openssl_encrypt($data, $this->cipher, $this->key, 0, $this->vector);
     }
 
-    public function decrypt($encryptedData): mixed
-    {
-        $decrypted = openssl_decrypt($encryptedData, $this->cipher, $this->key, 0, $this->vector);
+    public function decrypt($data): mixed {
+        $decrypted = openssl_decrypt($data, $this->cipher, $this->key, 0, $this->vector);
         if (is_string($decrypted)) {
             $decrypted = json_decode($decrypted);
         }
