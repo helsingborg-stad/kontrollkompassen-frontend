@@ -11,5 +11,5 @@ interface AbstractRequiredEnvs
     /**
      * @throws MissingEnvKeysException
      */
-    public function validate(array $env): void;
+    public function validate(array $envs): void;
 }

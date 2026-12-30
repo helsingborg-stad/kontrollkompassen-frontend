@@ -14,13 +14,13 @@ class ConfigFactory
         AbstractEnvLoader $envLoader,
         AbstractRequiredEnvs $requiredEnvs
     ): AbstractConfig {
-        $env = $envLoader->load();
+        $envs = $envLoader->load();
 
-        $requiredEnvs->validate($env);
+        $requiredEnvs->validate($envs);
 
         $normalized = [];
 
-        foreach ($env as $key => $value) {
+        foreach ($envs as $key => $value) {
             if (is_string($value) && self::_isJson($value)) {
                 $normalized[$key] = json_decode($value, true);
                 continue;

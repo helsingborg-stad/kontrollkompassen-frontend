@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KoKoP\Helper;
 
-use \KoKoP\Interfaces\AbstractRequiredEnvs;
+use KoKoP\Interfaces\AbstractRequiredEnvs;
 
 const REQUIRED_ENVS = [
     'API_URL',
