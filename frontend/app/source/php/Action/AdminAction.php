@@ -6,7 +6,6 @@ namespace KoKoP\Action;
 
 use Psr\Http\Message\ResponseInterface as Response;
 use KoKoP\Interfaces\AbstractConfig;
-use KoKoP\Interfaces\AbstractSession;
 use KoKoP\Helper\Stream\FileStream;
 use KoKoP\Helper\Organization\OrganizationException;
 use KoKoP\Enums\OrganizationErrorReason;
@@ -15,19 +14,11 @@ use KoKoP\Renderer\TemplateManager;
 final readonly class AdminAction
 {
     public function __construct(
-        private AbstractSession $session,
         private AbstractConfig $config,
         private TemplateManager $template
     ) {}
 
     public function __invoke(Response $response): Response {
-        if ($this->session->getUser()->isBasic()) {
-            // TODO: handle by middleware
-            return $response
-                ->withHeader('Location', '/')
-                ->withStatus(302);
-        }
-
         $html = $this->template->render(self::class);
         $response->getBody()->write($html);
         return $response;
@@ -37,13 +28,6 @@ final readonly class AdminAction
      * @throws OrganizationException
      */
     public function downloadHistory(Response $response): Response {
-        if ($this->session->getUser()->isBasic()) {
-            // TODO: handle by middleware
-            return $response
-                ->withHeader('Location', '/')
-                ->withStatus(302);
-        }
-
         try {
             $fileStream = new FileStream(
                 $this->config->getValue('API_KEY', '123abc'),

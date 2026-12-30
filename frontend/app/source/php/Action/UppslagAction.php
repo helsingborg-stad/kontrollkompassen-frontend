@@ -29,13 +29,10 @@ final readonly class UppslagAction
      * @throws OrganizationException
      */
     public function __invoke(Response $response): Response {
-        if ($this->session->getUser()->isBasic()) {
-            return $response
-                ->withHeader('Location', '/uppslag-enkel')
-                ->withStatus(302);
-        }
-
-        $html = $this->template->render(self::class, ['services' => self::getServicesList()]);
+        $html = $this->template->render(
+            self::class,
+            ['services' => self::getServicesList()]
+        );
         $response->getBody()->write($html);
         return $response;
     }
