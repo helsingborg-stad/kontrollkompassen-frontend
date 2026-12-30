@@ -44,7 +44,7 @@ final class SecureTest extends TestCase
         $this->assertEquals($decrypt, $value);
     }
 
-    public function testRejectsTemperedData(): void {
+    public function testRejectsTamperedData(): void {
         $original = '{"group":"BASIC"}';
         $forged = '{"group":"ADMIN"}';
 

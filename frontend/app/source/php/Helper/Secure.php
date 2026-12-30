@@ -10,14 +10,14 @@ use Random\RandomException;
 
 class Secure implements AbstractSecure
 {
-    private const string CIPHER = 'AES-128-GCM';
+    private const string CIPHER = 'aes-128-gcm';
     private const int NONCE_LENGTH = 12;
     private const int TAG_LENGTH = 16;
 
     private string $key;
 
     public function __construct(AbstractConfig $config) {
-        $this->key = hash('sha256', $config->getValue('ENCRYPT_KEY', 'ABCDEFGHIJ'));
+        $this->key = hash('sha256', $config->getValue('ENCRYPT_KEY', 'ABCDEFGHIJ'), true);
     }
 
     /**
@@ -46,7 +46,7 @@ class Secure implements AbstractSecure
             : base64_encode($nonce . $tag . $encrypted);
     }
 
-    public function decrypt($data): mixed {
+    public function decrypt(string $data): mixed {
         $raw = base64_decode($data, true);
 
         if ($raw === false || strlen($raw) < self::NONCE_LENGTH + self::TAG_LENGTH) {
