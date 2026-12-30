@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace KoKoP\Models;
 
-use JsonSerializable;
 use KoKoP\Interfaces\AbstractConfig;
 use KoKoP\Interfaces\AbstractUser;
 use stdClass;
 
-class User implements AbstractUser, JsonSerializable
+class User implements AbstractUser
 {
     private string $account;
     private string $memberof;
@@ -109,7 +108,7 @@ class User implements AbstractUser, JsonSerializable
             'administration' => $this->company,
         ];
 
-        if (isset($this->sn) && !empty($this->sn)) {
+        if (!empty($this->sn)) {
             $names = explode(' - ', $this->displayname, 2);
             $u['firstname'] = trim(str_replace($this->sn, '', $names[0]));
             $u['lastname'] = $this->sn;
@@ -141,5 +140,9 @@ class User implements AbstractUser, JsonSerializable
             'sn'             => $this->sn,
             'mail'           => $this->mail,
         ];
+    }
+
+    public function isBasic(): bool {
+        return empty($this->getGroups());
     }
 }

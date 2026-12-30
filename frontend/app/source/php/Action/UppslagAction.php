@@ -25,18 +25,11 @@ final readonly class UppslagAction
         private TemplateManager $template
     ) {}
 
-    private function isBasicUser(): bool {
-        return empty($this->session
-            ->getUser()
-            ->getGroups()
-        );
-    }
-
     /**
      * @throws OrganizationException
      */
     public function __invoke(Response $response): Response {
-        if ($this->isBasicUser()) {
+        if ($this->session->getUser()->isBasic()) {
             return $response
                 ->withHeader('Location', '/uppslag-enkel')
                 ->withStatus(302);

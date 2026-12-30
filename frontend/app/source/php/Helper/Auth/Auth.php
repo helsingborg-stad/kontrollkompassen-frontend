@@ -34,7 +34,7 @@ final readonly class Auth implements AbstractAuth
     public function authenticate(string $name, string $password): AbstractUser {
         $response = $this->request->post($this->endpoint . '/user/current', [
             'username' => $name,
-            'password' => Sanitize::password($password)
+            'password' => Sanitize::password($password),
         ]);
 
         if ($response->isErrorResponse()) {
@@ -48,7 +48,7 @@ final readonly class Auth implements AbstractAuth
         }
 
         $allowPublicAccess = $this->config->getValue('ALLOW_PUBLIC_ACCESS', false);
-        if (!$allowPublicAccess && empty($user->getGroups())) {
+        if (!$allowPublicAccess && $user->isBasic()) {
             throw new AuthException(AuthErrorReason::Unauthorized);
         }
 

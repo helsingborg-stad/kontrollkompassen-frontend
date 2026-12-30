@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace KoKoP\Interfaces;
 
-interface AbstractUser
+use JsonSerializable;
+
+interface AbstractUser extends JsonSerializable
 {
     public function getAccountName(): string;
 
@@ -19,5 +21,7 @@ interface AbstractUser
     public function getMailAddress(): string;
 
     public function format(): object;
+
+    public function isBasic(): bool;
 }
 

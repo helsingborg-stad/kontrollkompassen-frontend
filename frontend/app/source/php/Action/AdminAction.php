@@ -21,7 +21,7 @@ final readonly class AdminAction
     ) {}
 
     public function __invoke(Response $response): Response {
-        if ($this->isBasicUser()) {
+        if ($this->session->getUser()->isBasic()) {
             // TODO: handle by middleware
             return $response
                 ->withHeader('Location', '/')
@@ -37,7 +37,7 @@ final readonly class AdminAction
      * @throws OrganizationException
      */
     public function downloadHistory(Response $response): Response {
-        if ($this->isBasicUser()) {
+        if ($this->session->getUser()->isBasic()) {
             // TODO: handle by middleware
             return $response
                 ->withHeader('Location', '/')
@@ -66,9 +66,5 @@ final readonly class AdminAction
         } catch (\Exception $e) {
             throw new OrganizationException(OrganizationErrorReason::ServiceError, $e);
         }
-    }
-
-    private function isBasicUser(): bool {
-        return empty($this->session->getUser()->getGroups());
     }
 }
