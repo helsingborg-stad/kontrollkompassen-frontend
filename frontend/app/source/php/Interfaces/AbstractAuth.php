@@ -7,5 +7,6 @@ namespace KoKoP\Interfaces;
 interface AbstractAuth
 {
     public function authenticate(string $name, string $password): AbstractUser;
+
     public function getEndpoint(): string;
 }
