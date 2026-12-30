@@ -63,7 +63,6 @@ class User implements AbstractUser, JsonSerializable
 
         foreach ($parts as $part) {
             $group = explode('=', $part);
-            $key = trim($group[0] ?? '');
             $value = trim($group[1] ?? '');
 
             if (in_array($value, $groups)) {
