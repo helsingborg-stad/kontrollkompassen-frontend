@@ -7,7 +7,10 @@ namespace KoKoP\Interfaces;
 interface AbstractResponse
 {
     public function getStatusCode(): int;
+
     public function getContent(): ?object;
+
     public function getHash(): ?string;
+
     public function isErrorResponse(): bool;
 }
