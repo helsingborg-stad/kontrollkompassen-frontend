@@ -15,37 +15,35 @@ final class AuthTest extends TestCase
 {
     private object $data;
 
-    protected function setUp(): void
-    {
-        $this->data = (object) array((object)[
-            'sn' => 'sn',
-            'title' => 'title',
-            'postalcode' => 'postalcode',
+    protected function setUp(): void {
+        $this->data = (object) [(object) [
+            'sn'                         => 'sn',
+            'title'                      => 'title',
+            'postalcode'                 => 'postalcode',
             'physicaldeliveryofficename' => 'physicaldeliveryofficename',
-            'displayname' => 'displayname',
-            'memberof' => 'CN=cn,CN=hepp,CN=happ,OU=ou,DC=dc',
-            'department' => 'department',
-            'company' => 'company',
-            'streetaddress' => 'streetaddress',
-            'useraccountcontrol' => 'useraccountcontrol',
-            'lastlogon' => 'lastlogon',
-            'primarygroupid' => 'primarygroupid',
-            'samaccountname' => 'samaccountname',
-            'userprincipalname' => 'userprincipalname',
-            'mail' => 'mail',
-            'dn' => 'dn'
-        ]);
+            'displayname'                => 'displayname',
+            'memberof'                   => 'CN=cn,CN=hepp,CN=happ,OU=ou,DC=dc',
+            'department'                 => 'department',
+            'company'                    => 'company',
+            'streetaddress'              => 'streetaddress',
+            'useraccountcontrol'         => 'useraccountcontrol',
+            'lastlogon'                  => 'lastlogon',
+            'primarygroupid'             => 'primarygroupid',
+            'samaccountname'             => 'samaccountname',
+            'userprincipalname'          => 'userprincipalname',
+            'mail'                       => 'mail',
+            'dn'                         => 'dn',
+        ]];
     }
 
     /**
      * @throws AuthException
      */
-    public function testSuccessfullAuthentication(): void
-    {
+    public function testSuccessfullAuthentication(): void {
         $mock = $this->createConfiguredMock(
             AbstractRequest::class,
             [
-                'get' => new Response(200, null, null),
+                'get'  => new Response(200, null, null),
                 'post' => new Response(200, null, $this->data),
             ],
         );
@@ -55,12 +53,11 @@ final class AuthTest extends TestCase
         $this->assertEquals('samaccountname', $user->getAccountName());
     }
 
-    public function testInvalidCredentialsException(): void
-    {
+    public function testInvalidCredentialsException(): void {
         $mock = $this->createConfiguredMock(
             AbstractRequest::class,
             [
-                'get' => new Response(200, null, null),
+                'get'  => new Response(200, null, null),
                 'post' => new Response(200, null, new stdClass()),
             ],
         );
@@ -74,12 +71,11 @@ final class AuthTest extends TestCase
         $auth->authenticate('samaccountname', 'samaccountname');
     }
 
-    public function testHttpErrorException(): void
-    {
+    public function testHttpErrorException(): void {
         $mock = $this->createConfiguredMock(
             AbstractRequest::class,
             [
-                'get' => new Response(200, null, null),
+                'get'  => new Response(200, null, null),
                 'post' => new Response(401, null, null),
             ],
         );
@@ -93,17 +89,15 @@ final class AuthTest extends TestCase
         $auth->authenticate('samaccountname', 'samaccountname');
     }
 
-    public function testConfigValuesAreRespected(): void
-    {
+    public function testConfigValuesAreRespected(): void {
         $auth = new Auth(new Config([
-            'MS_AUTH' => 'MS_AUTH_VALUE'
+            'MS_AUTH' => 'MS_AUTH_VALUE',
         ]), new Request());
 
         $this->assertEquals('MS_AUTH_VALUE', $auth->getEndpoint());
     }
 
-    public function testConfigHasDefaultValues(): void
-    {
+    public function testConfigHasDefaultValues(): void {
         $auth = new Auth(new Config([]), new Request());
 
         $this->assertEquals('', $auth->getEndpoint());

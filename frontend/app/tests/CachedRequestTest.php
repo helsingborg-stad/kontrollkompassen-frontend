@@ -12,14 +12,13 @@ use \KoKoP\Interfaces\AbstractRequest;
 
 final class CachedRequestTest extends TestCase
 {
-    public function testReturnValueFromCache(): void
-    {
+    public function testReturnValueFromCache(): void {
         $request = $this->createConfiguredMock(
             AbstractRequest::class,
             [
-                'get' => new Response(200, null, null),
-                'post' => new Response(200, null, (object)[
-                    "dummy" => "value"
+                'get'  => new Response(200, null, null),
+                'post' => new Response(200, null, (object) [
+                    "dummy" => "value",
                 ]),
             ],
         );
@@ -30,14 +29,13 @@ final class CachedRequestTest extends TestCase
         $this->assertEquals($cache->get($response->getHash())->dummy, 'value');
     }
 
-    public function testDontCacheErrorResponses(): void
-    {
+    public function testDontCacheErrorResponses(): void {
         $request = $this->createConfiguredMock(
             AbstractRequest::class,
             [
-                'get' => new Response(401, null, null),
-                'post' => new Response(401, null, (object)[
-                    "dummy" => "value"
+                'get'  => new Response(401, null, null),
+                'post' => new Response(401, null, (object) [
+                    "dummy" => "value",
                 ]),
             ],
         );
