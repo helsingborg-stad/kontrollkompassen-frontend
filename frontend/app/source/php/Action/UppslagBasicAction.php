@@ -111,9 +111,7 @@ readonly final class UppslagBasicAction
                 }
             }
 
-            return $this->template->render(
-                $response,
-                self::class,
+            $html = $this->template->render(self::class,
                 [
                     'action'    => $checksAllZero ? 'basic-lookup-ok' : 'basic-lookup-bad',
                     'orgNo'     => $orgNo,
@@ -121,17 +119,18 @@ readonly final class UppslagBasicAction
                     'debugData' => json_encode($postResponse->getStatusCode()),
                 ]
             );
+            $response->getBody()->write($html);
+            return $response;
         } catch (Exception $e) {
-            return $this->template->render(
-                $response->withStatus(500, $e->getMessage()),
-                self::class,
+            $html = $this->template->render(self::class,
                 [
-                    'action'            => 'orgno-malformed',
-                    'orgNo'             => $orgNo ?? null,
-                    'errorMessage'      => $e->getMessage(),
-                    'previousException' => $e->getPrevious()?->getMessage(),
+                    'action'       => 'orgno-malformed',
+                    'orgNo'        => $orgNo ?? null,
+                    'errorMessage' => $e->getMessage(),
                 ]
             );
+            $response->getBody()->write($html);
+            return $response->withStatus(500, $e->getMessage());
         }
     }
 }
