@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use KoKoP\Helper\Auth\AuthException;
 use PHPUnit\Framework\TestCase;
 use KoKoP\Helper\Auth\Auth;
 use KoKoP\Enums\AuthErrorReason;
@@ -36,6 +37,9 @@ final class AuthTest extends TestCase
         ]);
     }
 
+    /**
+     * @throws AuthException
+     */
     public function testSuccessfullAuthentication(): void
     {
         $mock = $this->createConfiguredMock(
