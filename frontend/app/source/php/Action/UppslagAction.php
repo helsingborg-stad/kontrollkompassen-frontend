@@ -15,7 +15,6 @@ use KoKoP\Renderer\TemplateManager;
 use KoKoP\Helper\Organization\OrganizationException;
 use KoKoP\Helper\Request as HelperRequest;
 
-
 final readonly class UppslagAction
 {
     public function __construct(
@@ -25,14 +24,19 @@ final readonly class UppslagAction
         private TemplateManager $template
     ) {}
 
-    /**
-     * @throws OrganizationException
-     */
     public function __invoke(Response $response): Response {
-        $html = $this->template->render(
-            self::class,
-            ['services' => self::getServicesList()]
-        );
+        try {
+            $html = $this->template->render(
+                self::class,
+                ['services' => self::getServicesList()]
+            );
+        } catch (OrganizationException $e) {
+            $html = $this->template->render(
+                self::class,
+                ['action' => 'orgno-malformed', 'message' => $e->getMessage()]
+            );
+        }
+
         $response->getBody()->write($html);
         return $response;
     }
