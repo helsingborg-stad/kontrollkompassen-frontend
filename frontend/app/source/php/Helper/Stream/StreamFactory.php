@@ -14,22 +14,19 @@ readonly class StreamFactory
         private mixed $context,
     ) {}
 
-    public function create(): StreamInterface
-    {
+    public function create(): StreamInterface {
         return $this->_validateUrl()
             ? new SlimStream(fopen($this->url, 'rb', false, $this->context))
             : new NullStream();
     }
 
-    private function _validateUrl(): bool
-    {
+    private function _validateUrl(): bool {
         return is_string($this->url)
             && filter_var($this->url, FILTER_VALIDATE_URL) !== false
             && $this->_tryConnectToUrl() === 200;
     }
 
-    private function _tryConnectToUrl(): int
-    {
+    private function _tryConnectToUrl(): int {
         $baseUrl = parse_url($this->url, PHP_URL_SCHEME) .
             '://' . parse_url($this->url, PHP_URL_HOST) .
             (parse_url($this->url, PHP_URL_PORT) ? ':' . parse_url($this->url, PHP_URL_PORT) : '');
