@@ -6,15 +6,14 @@ namespace KoKoP\Helper\Organization;
 
 use Throwable;
 use Exception;
-use \KoKoP\Enums\OrganizationErrorReason;
+use KoKoP\Enums\OrganizationErrorReason;
 
 class OrganizationException extends Exception
 {
     /**
      * @throws Exception
      */
-    function __construct(OrganizationErrorReason $reason, ?Throwable $previous = null)
-    {
+    function __construct(OrganizationErrorReason $reason, ?Throwable $previous = null) {
         [$message, $code] = match ($reason) {
             OrganizationErrorReason::InvalidLength =>
             [
@@ -24,44 +23,43 @@ class OrganizationException extends Exception
             OrganizationErrorReason::InvalidFormat =>
             [
                 OrganizationErrorReason::InvalidFormat->message(),
-                OrganizationErrorReason::InvalidFormat->value
+                OrganizationErrorReason::InvalidFormat->value,
             ],
             OrganizationErrorReason::Empty =>
             [
                 OrganizationErrorReason::Empty->message(),
-                OrganizationErrorReason::Empty->value
+                OrganizationErrorReason::Empty->value,
             ],
             OrganizationErrorReason::ServiceError =>
             [
                 OrganizationErrorReason::ServiceError->message(),
-                OrganizationErrorReason::ServiceError->value
+                OrganizationErrorReason::ServiceError->value,
             ],
             OrganizationErrorReason::InvalidLengthSelected =>
             [
                 OrganizationErrorReason::InvalidLengthSelected->message(),
-                OrganizationErrorReason::InvalidLengthSelected->value
+                OrganizationErrorReason::InvalidLengthSelected->value,
             ],
             OrganizationErrorReason::NotNumericFormat =>
             [
                 OrganizationErrorReason::NotNumericFormat->message(),
-                OrganizationErrorReason::NotNumericFormat->value
+                OrganizationErrorReason::NotNumericFormat->value,
+            ],
             ]
         };
 
         parent::__construct($message, $code, $previous);
     }
 
-    public function getReason(): OrganizationErrorReason
-    {
+    public function getReason(): OrganizationErrorReason {
         return OrganizationErrorReason::from($this->code);
     }
 
-    public function getDetails(): array
-    {
+    public function getDetails(): array {
         return [
             'httpErrorCode' => OrganizationErrorReason::from($this->code)->httpErrorCode(),
-            'code' => $this->code,
-            'field' => OrganizationErrorReason::from($this->code)->getField(),
+            'code'          => $this->code,
+            'field'         => OrganizationErrorReason::from($this->code)->getField(),
             'allowedValues' => OrganizationErrorReason::from($this->code)->allowedValues(),
         ];
     }
