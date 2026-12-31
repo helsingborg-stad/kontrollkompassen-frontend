@@ -29,8 +29,8 @@ class Request implements AbstractRequest
 
     protected function setHeaders(array $headers): array {
         return empty($headers)
-            ? array_map(fn($k, $v) => "$k: $v", array_keys($headers), $headers)
-            : [];
+            ? []
+            : array_map(fn($k, $v) => "$k: $v", array_keys($headers), $headers);
     }
 
     protected function setQueryParams(string $url, array $queryParams = []): string {
