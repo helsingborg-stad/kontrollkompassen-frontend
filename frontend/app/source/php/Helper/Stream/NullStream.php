@@ -4,57 +4,50 @@ declare(strict_types=1);
 
 namespace KoKoP\Helper\Stream;
 
+use InvalidArgumentException as InvalidArgumentExceptionAlias;
 use Psr\Http\Message\StreamInterface;
+use RuntimeException;
 
 class NullStream implements StreamInterface
 {
-    protected $content;
+    protected string $content;
     protected int $position = 0;
 
-    public function __construct()
-    {
+    public function __construct() {
         $this->content = 'Hello World! This is a mock stream for testing purposes.';
     }
 
-    public function __toString(): string
-    {
-        return (string) $this->content;
+    public function __toString(): string {
+        return $this->content;
     }
 
-    public function close(): void
-    {
+    public function close(): void {
         // No resources to close
     }
 
-    public function detach()
-    {
+    public function detach(): null {
         return null;
     }
 
-    public function getSize(): ?int
-    {
+    public function getSize(): ?int {
         return strlen($this->content);
     }
 
-    public function tell(): int
-    {
+    public function tell(): int {
         return $this->position;
     }
 
-    public function eof(): bool
-    {
+    public function eof(): bool {
         return $this->position >= strlen($this->content);
     }
 
-    public function isSeekable(): bool
-    {
+    public function isSeekable(): bool {
         return true;
     }
 
-    public function seek($offset, $whence = SEEK_SET): void
-    {
+    public function seek($offset, $whence = SEEK_SET): void {
         if (!$this->isSeekable()) {
-            throw new \RuntimeException('Stream is not seekable');
+            throw new RuntimeException('Stream is not seekable');
         }
 
         switch ($whence) {
@@ -68,56 +61,49 @@ class NullStream implements StreamInterface
                 $this->position = strlen($this->content) + $offset;
                 break;
             default:
-                throw new \InvalidArgumentException('Invalid seek operation');
+                throw new InvalidArgumentExceptionAlias('Invalid seek operation');
         }
 
         if ($this->position < 0) {
-            throw new \RuntimeException('Position cannot be negative');
+            throw new RuntimeException('Position cannot be negative');
         }
     }
 
-    public function rewind(): void
-    {
+    public function rewind(): void {
         $this->position = 0;
     }
 
-    public function isWritable(): bool
-    {
+    public function isWritable(): bool {
         return false;
     }
 
-    public function write($string): int
-    {
+    public function write($string): int {
         return 0;
     }
 
-    public function isReadable(): bool
-    {
+    public function isReadable(): bool {
         return true;
     }
 
-    public function read($length): string
-    {
+    public function read($length): string {
         $result = substr($this->content, $this->position, $length);
         $this->position += strlen($result);
         return $result;
     }
 
-    public function getContents(): string
-    {
+    public function getContents(): string {
         $result = substr($this->content, $this->position);
         $this->position = strlen($this->content);
         return $result;
     }
 
-    public function getMetadata($key = null): string | array | null
-    {
+    public function getMetadata($key = null): string | array | null {
         $metadata = [
             'wrapper_data' => [
-                'content-type' => 'plain/text; charset=utf-8',
+                'content-type'        => 'plain/text; charset=utf-8',
                 'content-disposition' => "attachment; filename*=UTF-8''K%25C3%25A4lltorps_Pl%25C3%25A5t_%2526_Svets_AB",
             ],
-            'seekable' => $this->isSeekable(),
+            'seekable'     => $this->isSeekable(),
         ];
 
         if ($key === null) {
