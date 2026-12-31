@@ -1,4 +1,4 @@
-<?php
+<?php /** @noinspection PhpComposerExtensionStubsInspection */
 
 declare(strict_types=1);
 
@@ -9,44 +9,47 @@ use KoKoP\Interfaces\AbstractResponse;
 
 class Request implements AbstractRequest
 {
-    public function get(string $url, $queryParams = [], $headers = []): AbstractResponse
-    {
-        return $this->send('GET', $this->setQueryParams($url, $queryParams), null, $headers);
+    public function get(string $url, array $queryParams = [], array $headers = []): AbstractResponse {
+        return $this->send(
+            'GET',
+            $this->setQueryParams($url, $queryParams),
+            null,
+            $headers
+        );
     }
 
-    public function post(string $url, $data = [], $headers = []): AbstractResponse
-    {
-        return $this->send('POST', $url, $data, $headers);
+    public function post(string $url, array $data = [], array $headers = []): AbstractResponse {
+        return $this->send(
+            'POST',
+            $url,
+            $data,
+            $headers
+        );
     }
 
-    protected function setHeaders($headers)
-    {
-        if (is_array($headers) && !empty($headers)) {
-            return array_map(fn($key, $value) => "$key: $value", array_keys($headers), $headers);
-        }
-        return [];
+    protected function setHeaders(array $headers): array {
+        return empty($headers)
+            ? array_map(fn($k, $v) => "$k: $v", array_keys($headers), $headers)
+            : [];
     }
 
-    protected function setQueryParams(string $url, $queryParams = [])
-    {
-        if (!empty($queryParams)) {
-            return $url .= '?' . http_build_query($queryParams);
-        }
-        return $url;
+    protected function setQueryParams(string $url, array $queryParams = []): string {
+        return empty($queryParams)
+            ? $url
+            : $url . '?' . http_build_query($queryParams);
     }
 
-    protected function send($method, $url, $data = null, $headers = null): AbstractResponse
-    {
+    protected function send(string $method, string $url, mixed $data = null, $headers = null): AbstractResponse {
         $ch = curl_init();
 
         $options = [
-            CURLOPT_URL => $url,
+            CURLOPT_URL            => $url,
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CUSTOMREQUEST => $method,
-            CURLOPT_HTTPHEADER => $this->setHeaders($headers),
+            CURLOPT_CUSTOMREQUEST  => $method,
+            CURLOPT_HTTPHEADER     => $this->setHeaders($headers),
             CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_TIMEOUT => 3000,
-            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4 //User authentication api misconfigured. Remove when ipv6 is working.
+            CURLOPT_TIMEOUT        => 3000,
+            CURLOPT_IPRESOLVE      => CURL_IPRESOLVE_V4, //User authentication api misconfigured. Remove when ipv6 is working.
         ];
 
         if ($method === 'POST' && !empty($data)) {
@@ -60,20 +63,19 @@ class Request implements AbstractRequest
         if (($json = curl_exec($ch)) !== false) {
             $response = json_decode($json);
         }
-        $statusCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
-        curl_close($ch);
-
-        return $this->createResponse($statusCode, $response);
+        return $this->createResponse(
+            curl_getinfo($ch, CURLINFO_HTTP_CODE),
+            $response
+        );
     }
 
-    protected function createResponse(int $statusCode, mixed $content): AbstractResponse
-    {
+    protected function createResponse(int $statusCode, mixed $content): AbstractResponse {
         if ($statusCode >= 400) {
-            return new Response($statusCode, null, (object)[
-                'status' => $statusCode,
-                'error' => "Request failed with status code: $statusCode",
-                'response' => (object) $content
+            return new Response($statusCode, null, (object) [
+                'status'   => $statusCode,
+                'error'    => "Request failed with status code: $statusCode",
+                'response' => (object) $content,
             ]);
         }
         return new Response(200, null, (object) $content);
