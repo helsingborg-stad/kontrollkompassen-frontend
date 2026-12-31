@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KoKoP\Helper;
 
-use \KoKoP\Interfaces\AbstractResponse;
+use KoKoP\Interfaces\AbstractResponse;
 
 class Response implements AbstractResponse
 {
