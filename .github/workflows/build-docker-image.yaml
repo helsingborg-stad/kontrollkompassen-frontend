@@ -24,7 +24,7 @@ jobs:
       - name: Setup PHP with composer v2
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           tools: composer:v2
 
       - name: Inject access token in .npmrc
@@ -36,7 +36,7 @@ jobs:
 
       - name: Run tests
         run: |
-          cd ./frontend/app && ./vendor/bin/phpunit --testdox tests
+          cd ./frontend/app && ./vendor/bin/phpunit --testdox tests source/php
 
   publish-container:
     needs: build-and-test
@@ -59,7 +59,7 @@ jobs:
       - name: Setup PHP with composer v2
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           tools: composer:v2
 
       - name: Inject access token in .npmrc
@@ -69,7 +69,7 @@ jobs:
         run: cd ./frontend/app/ && php ./build.php --cleanup
 
       - name: Run tests
-        run: cd ./frontend/app && ./vendor/bin/phpunit --testdox tests
+        run: cd ./frontend/app && ./vendor/bin/phpunit --testdox tests source/php
 
       - name: Install GitVersion
         uses: gittools/actions/gitversion/setup@v5.0.0
