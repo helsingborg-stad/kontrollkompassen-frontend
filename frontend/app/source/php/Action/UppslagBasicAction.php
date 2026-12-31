@@ -70,7 +70,7 @@ readonly final class UppslagBasicAction
 
             $responseData = $postResponse->getContent();
 
-            if ($postResponse->getStatusCode() !== 200 || !$responseData?->data) {
+            if ($postResponse->isErrorResponse()) {
                 throw new OrganizationException(OrganizationErrorReason::ServiceError);
             }
 
