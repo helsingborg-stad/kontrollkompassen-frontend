@@ -29,7 +29,7 @@ final readonly class ReportIntegrations implements IReportIntegrations
         }
 
         $ids = [];
-        foreach ($response->getContent() as $c) {
+        foreach ($response->getContent() ?? [] as $c) {
             $ids[] = $c->id;
         }
 

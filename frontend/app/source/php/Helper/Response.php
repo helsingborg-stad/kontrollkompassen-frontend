@@ -31,6 +31,6 @@ class Response implements AbstractResponse
     }
 
     public function isErrorResponse(): bool {
-        return $this->status > 400;
+        return $this->status >= 400;
     }
 }
