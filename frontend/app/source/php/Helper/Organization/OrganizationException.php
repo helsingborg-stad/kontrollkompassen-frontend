@@ -45,7 +45,6 @@ class OrganizationException extends Exception
                 OrganizationErrorReason::NotNumericFormat->message(),
                 OrganizationErrorReason::NotNumericFormat->value,
             ],
-            ]
         };
 
         parent::__construct($message, $code, $previous);
