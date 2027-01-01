@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use KoKoP\Helper\ReportIntegrations\ReportIntegrationsConfig;
 use function DI\{factory, autowire, get};
 
+use Psr\Container\ContainerInterface;
 use KoKoP\Helper\Auth\AuthFactory;
 use KoKoP\Helper\CachableRequest;
 use KoKoP\Helper\MemoryCache;
@@ -17,6 +19,8 @@ use KoKoP\Helper\Secure;
 use KoKoP\Helper\Cookie;
 use KoKoP\Helper\Session;
 use KoKoP\Helper\Organization\Organization;
+use KoKoP\Helper\ReportIntegrations\IReportIntegrations;
+use KoKoP\Helper\ReportIntegrations\ReportIntegrations;
 use KoKoP\Interfaces\AbstractAuth;
 use KoKoP\Interfaces\AbstractCache;
 use KoKoP\Interfaces\AbstractRequest;
@@ -51,7 +55,13 @@ return [
 
     AbstractRequest::class => autowire(CachableRequest::class)
         ->constructorParameter('request', get(Request::class)),
+    AbstractAuth::class    => factory([AuthFactory::class, 'create']),
 
-    AbstractAuth::class           => factory([AuthFactory::class, 'create']),
+    ReportIntegrationsConfig::class =>
+        fn(ContainerInterface $c) => ReportIntegrationsConfig::createFromConfig(
+            $c->get(AbstractConfig::class)
+        ),
+
+    IReportIntegrations::class    => autowire(ReportIntegrations::class),
     AbstractTemplateEngine::class => autowire(BladeTemplateEngine::class),
 ];

@@ -12,14 +12,16 @@ use KoKoP\Interfaces\AbstractConfig;
 use KoKoP\Interfaces\AbstractSession;
 use KoKoP\Enums\OrganizationErrorReason;
 use KoKoP\Helper\Organization\OrganizationException;
-use KoKoP\Helper\Request as HelperRequest;
+use KoKoP\Helper\ReportIntegrations\IReportIntegrations;
 use KoKoP\Renderer\TemplateManager;
+use KoKoP\Helper\Request as HelperRequest;
 
 readonly final class UppslagBasicAction
 {
     public function __construct(
         private AbstractSession $session,
         private AbstractConfig $config,
+        private IReportIntegrations $reportIntegrations,
         private TemplateManager $template
     ) {}
 
@@ -38,31 +40,12 @@ readonly final class UppslagBasicAction
             $apiKey = $this->config->getValue('API_KEY', '');
             $user = $this->session->getUser();
 
-            $servicesUrl = $this->config->getValue('API_URL', '') . '/services';
-            $servicesListRequest = new HelperRequest();
-            $servicesListResponse = $servicesListRequest->get($servicesUrl, [
-                'mode' => 'basic',
-            ], [
-                'x-api-key'    => $apiKey,
-                'content-type' => 'application/json',
-            ]);
-            if ($servicesListResponse->getStatusCode() !== 200) {
-                throw new OrganizationException(OrganizationErrorReason::ServiceError);
-            }
-
-            $servicesListData = $servicesListResponse->getContent();
-            $serviceIds = [];
-
-            foreach ($servicesListData as $value) {
-                $serviceIds[] = $value->id;
-            }
-
             $postRequest = new HelperRequest();
             $postResponse = $postRequest->post($apiUrl, [
                 'orgNo'    => (string) $orgNo,
                 'email'    => $user->getMailAddress(),
-                'groups'   => $user->getGroups(),
-                'services' => $serviceIds,
+                'sgSroups' => $user->getGroups(),
+                'services' => $this->reportIntegrations->getAllIds('basic'),
             ], [
                 'x-api-key'    => $apiKey,
                 'content-type' => 'application/json',
