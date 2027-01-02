@@ -33,41 +33,38 @@ readonly final class UppslagBasicAction
 
     public function fetch(Request $request, Response $response): Response {
         try {
-            $orgNo = $request->getParsedBody()['orgno'];
+            $apiKey = $this->config->getValue('API_KEY');
+            $exportApiUrl = $this->config->getValue('API_URL') . '/export/json';
+            $notificationApiUrl = $this->config->getValue('API_URL') . '/notification';
 
-            $apiUrl = $this->config->getValue('API_URL', '') . '/export/json';
-            $apiNotificationUrl = $this->config->getValue('API_URL', '') . '/notification';
-            $apiKey = $this->config->getValue('API_KEY', '');
+            $orgNo = $request->getParsedBody()['orgno'];
             $user = $this->session->getUser();
 
             $postRequest = new HelperRequest();
-            $postResponse = $postRequest->post($apiUrl, [
+            $postResponse = $postRequest->post($exportApiUrl, [
                 'orgNo'    => (string) $orgNo,
                 'email'    => $user->getMailAddress(),
-                'sgSroups' => $user->getGroups(),
+                'groups'   => $user->getGroups(),
                 'services' => $this->reportIntegrations->getAllIds('basic'),
-            ], [
-                'x-api-key'    => $apiKey,
-                'content-type' => 'application/json',
-            ]);
-
-            $responseData = $postResponse->getContent();
+            ], ['x-api-key' => $apiKey,]);
 
             if ($postResponse->isErrorResponse()) {
                 throw new OrganizationException(OrganizationErrorReason::ServiceError);
             }
 
-            $data = $responseData->data;
+            $data = $postResponse->getContent()->data ?? null;
+            $orgName = $data->orgName ?? null;
+            $checks = $data->checks ?? [];
 
-            $orgName = $data->orgName;
+            if (!isset($data->orgName) || $checks === []) {
+                throw new OrganizationException(OrganizationErrorReason::ServiceError);
+            }
 
             $checksAllZero = false;
-            $checks = $data->checks ?? null;
-
             if ($checks !== null) {
                 $hasAny = false;
                 $allZero = true;
-                foreach ((array) $checks as $value) {
+                foreach ($checks as $value) {
                     $hasAny = true;
                     if ((int) $value !== 0) {
                         $allZero = false;
@@ -78,30 +75,24 @@ readonly final class UppslagBasicAction
             }
 
             if (!$checksAllZero) {
-                // Send notification
-                $postNotificationRequest = new HelperRequest();
-                $postNotificationResponse = $postNotificationRequest->post($apiNotificationUrl, [
+                // Send notification if checks are not all zero
+                $postNotificationResponse = $postRequest->post($notificationApiUrl, [
                     'toEmail' => $user->getMailAddress(),
                     'orgName' => $orgName,
                     'orgNo'   => (string) $orgNo,
-                ], [
-                    'x-api-key'    => $apiKey,
-                    'content-type' => 'application/json',
-                ]);
+                ], ['x-api-key' => $apiKey,]);
 
-                if ($postNotificationResponse->getStatusCode() !== 200) {
+                if ($postNotificationResponse->isErrorResponse()) {
                     throw new OrganizationException(OrganizationErrorReason::ServiceError);
                 }
             }
 
-            $html = $this->template->render(self::class,
-                [
-                    'action'    => $checksAllZero ? 'basic-lookup-ok' : 'basic-lookup-bad',
-                    'orgNo'     => $orgNo,
-                    'orgName'   => $orgName,
-                    'debugData' => json_encode($postResponse->getStatusCode()),
-                ]
-            );
+            $html = $this->template->render(self::class, [
+                'action'    => $checksAllZero ? 'basic-lookup-ok' : 'basic-lookup-bad',
+                'orgNo'     => $orgNo,
+                'orgName'   => $orgName,
+                'debugData' => json_encode($postResponse->getStatusCode()),
+            ]);
             $response->getBody()->write($html);
             return $response;
         } catch (Exception $e) {
