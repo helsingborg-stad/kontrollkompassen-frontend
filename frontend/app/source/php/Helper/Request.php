@@ -71,8 +71,8 @@ class Request implements AbstractRequest
     }
 
     protected function createResponse(int $statusCode, mixed $content): AbstractResponse {
-        if ($statusCode >= 400) {
-            return new Response($statusCode, null, (object) [
+        if ($statusCode === 0 || $statusCode >= 400) {
+            return new Response($statusCode ?: 503, null, (object) [
                 'status'   => $statusCode,
                 'error'    => "Request failed with status code: $statusCode",
                 'response' => (object) $content,
