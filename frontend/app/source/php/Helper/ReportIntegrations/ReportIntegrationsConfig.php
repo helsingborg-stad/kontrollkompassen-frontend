@@ -6,7 +6,6 @@ namespace KoKoP\Helper\ReportIntegrations;
 
 use InvalidArgumentException;
 use SensitiveParameter;
-use KoKoP\Helper\Request;
 use KoKoP\Interfaces\AbstractConfig;
 
 final readonly class ReportIntegrationsConfig
